@@ -57,8 +57,10 @@ fi
 
 mkdir -p "${PROFILE_DIR}"
 
+OS_NAME="$(uname -s)"
+
 resolve_chrome_bin() {
-  case "$(uname -s)" in
+  case "${OS_NAME}" in
     Darwin)
       local mac_bins=(
         "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
@@ -87,11 +89,28 @@ if ! CHROME_BIN="$(resolve_chrome_bin)"; then
   exit 1
 fi
 
-CMD=(
-  "${CHROME_BIN}"
-  "--remote-debugging-port=${PORT}"
-  "--user-data-dir=${PROFILE_DIR}"
-)
+if [[ "${OS_NAME}" == "Darwin" ]]; then
+  APP_NAME="Google Chrome"
+  if [[ "${CHROME_BIN}" == *"Google Chrome Dev.app"* ]]; then
+    APP_NAME="Google Chrome Dev"
+  elif [[ "${CHROME_BIN}" == *"Chromium.app"* ]]; then
+    APP_NAME="Chromium"
+  fi
+  CMD=(
+    open
+    -na
+    "${APP_NAME}"
+    --args
+    "--remote-debugging-port=${PORT}"
+    "--user-data-dir=${PROFILE_DIR}"
+  )
+else
+  CMD=(
+    "${CHROME_BIN}"
+    "--remote-debugging-port=${PORT}"
+    "--user-data-dir=${PROFILE_DIR}"
+  )
+fi
 
 if [[ "${PRINT_ONLY}" == "1" ]]; then
   printf '%q ' "${CMD[@]}"
@@ -99,7 +118,7 @@ if [[ "${PRINT_ONLY}" == "1" ]]; then
   exit 0
 fi
 
-nohup "${CMD[@]}" >/dev/null 2>&1 &
+"${CMD[@]}" >/dev/null 2>&1 &
 PID=$!
 disown "${PID}" 2>/dev/null || true
 
