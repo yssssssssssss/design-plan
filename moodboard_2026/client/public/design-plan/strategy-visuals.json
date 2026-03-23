@@ -1,0 +1,102 @@
+{
+  "referenceLayout": {
+    "title": "Year Goods Festival Visual Strategy",
+    "description": "基于当前“年货节-海报” run 的真实检索截图，分别映射图形形态语言、质感材质光影与动效交互动态。"
+  },
+  "shapeLanguage": {
+    "query": "年货节 海报 图形 视觉 促销 红金 灯笼 礼盒",
+    "source": "Huaban / ZCOOL / Google Images",
+    "shots": [
+      "/design-plan/strategy-visuals-yeargoods/huaban.search-1.png",
+      "/design-plan/strategy-visuals-yeargoods/huaban.search-2.png",
+      "/design-plan/strategy-visuals-yeargoods/huaban.search-3.png"
+    ],
+    "note": "本组截图来自年货节真实检索结果，重点观察拱门框景、灯笼挂饰、红包角标、圆形聚焦区、礼盒堆叠与放射促销贴的图形组织方式。",
+    "screenIndexes": [1, 2, 3],
+    "dribbble": {
+      "query": "年货节 海报 图形 视觉 促销 红金 灯笼 礼盒",
+      "source": "Pinterest / Google Images",
+      "shots": [
+        "/design-plan/strategy-visuals-yeargoods/pinterest.search-1.png",
+        "/design-plan/strategy-visuals-yeargoods/google_images.search-2.png",
+        "/design-plan/strategy-visuals-yeargoods/zcool.search-1.png"
+      ],
+      "screenIndexes": [1, 2, 3],
+      "note": "用于补充图形样式的跨站点对照，强调春节装饰符号与电商信息结构的结合。"
+    }
+  },
+  "materialLight": {
+    "query": "年货节 海报 材质 光影 红金 缎面 烫金 暖光",
+    "source": "Pinterest / Google Images / ZCOOL",
+    "shots": [
+      "/design-plan/strategy-visuals-yeargoods/pinterest.search-2.png",
+      "/design-plan/strategy-visuals-yeargoods/google_images.search-1.png",
+      "/design-plan/strategy-visuals-yeargoods/zcool.search-3.png"
+    ],
+    "note": "本组截图同样来自年货节真实检索结果，重点用于分析暖金高光、丝绸缎面、纸艺层次、礼盒包装与节庆背景中的暖雾照明关系。",
+    "screenIndexes": [1, 2, 3],
+    "dribbble": {
+      "query": "年货节 海报 材质 光影 红金 缎面 烫金 暖光",
+      "source": "Huaban / ZCOOL",
+      "shots": [
+        "/design-plan/strategy-visuals-yeargoods/huaban.search-3.png",
+        "/design-plan/strategy-visuals-yeargoods/zcool.search-2.png",
+        "/design-plan/strategy-visuals-yeargoods/google_images.search-3.png"
+      ],
+      "screenIndexes": [1, 2, 3],
+      "note": "用于补充材质与场景光影的对照，帮助判断年货节页面中“丰盛感”和“可信度”的视觉来源。"
+    }
+  },
+  "motion": {
+    "prompt": "基于年货节用户需求，聚焦春节前备货、送礼与促销转化三段节奏，仅保留 3 个核心节庆电商动效：灯笼轻摆建立空间氛围，红包角标弹入强化利益点，礼盒开启突出送礼场景。",
+    "generated": [
+      {
+        "type": "lantern-swing",
+        "name": "灯笼轻摆开场",
+        "scene": "首屏标题与顶部装饰区",
+        "layers": ["顶部灯笼轻微摆动", "背景暖光缓慢呼吸"],
+        "timeline": "0-500ms 标题淡入，500ms 后灯笼进入低频循环摆动",
+        "durationMs": 2400,
+        "easing": "easeInOutSine",
+        "purpose": "先建立‘过年将近’的空间感和节庆氛围",
+        "config": {
+          "headline": "年货开囤",
+          "subline": "Warm festive entrance",
+          "swingDeg": 7,
+          "glowColor": "rgba(246,178,74,0.25)",
+          "lanternColor": "#D84B2A"
+        }
+      },
+      {
+        "type": "badge-pop",
+        "name": "红包角标弹入",
+        "scene": "优惠信息与价格利益点区",
+        "layers": ["红包角标快速弹出", "价格数字轻微回弹"],
+        "timeline": "0-220ms 角标弹入，220-480ms 数字回弹稳定",
+        "durationMs": 480,
+        "easing": "easeOutBack",
+        "purpose": "让用户第一时间捕捉满减、直降、限时优惠信息",
+        "config": {
+          "badgeText": "限时满减",
+          "priceText": "¥299 起",
+          "accent": "#C62828"
+        }
+      },
+      {
+        "type": "gift-open",
+        "name": "礼盒开启露出商品",
+        "scene": "送礼推荐与爆款礼盒区",
+        "layers": ["盒盖上掀", "商品与高光同步抬升出现"],
+        "timeline": "0-650ms 开盒，650-1200ms 商品与标签显现",
+        "durationMs": 1200,
+        "easing": "easeOutQuart",
+        "purpose": "把送礼场景和惊喜感做成明确的商品揭示动作",
+        "config": {
+          "boxColor": "#B71C1C",
+          "productLabel": "年礼爆款",
+          "productAccent": "#F6C453"
+        }
+      }
+    ]
+  }
+}

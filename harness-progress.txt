@@ -1,0 +1,5 @@
+[2026-03-23T00:00:00Z] [SESSION-0] INIT Harness initialized for project /Users/heyunshen/future/brainstrom/design-plan
+[2026-03-23T00:00:01Z] [SESSION-0] INIT Control objective frozen: full-feature standalone runtime, result-compatible, macOS+Linux, no Docker, no degradation allowed
+[2026-03-23T00:00:02Z] [SESSION-0] INIT Baseline observation: project is not inside a git repository; harness recovery requires local VCS initialization or equivalent snapshot control
+[2026-03-23T10:15:06Z] [SESSION-1] Starting [task-001] 建立本地控制面基线：初始化版本控制、锁定运行时矩阵、固化基线审计文档 (base=no-commit-yet)
+[2026-03-23T10:15:06Z] [SESSION-1] CHECKPOINT [task-001] step=1/4 "initialized local git repository and captured dependency/runtime baseline"

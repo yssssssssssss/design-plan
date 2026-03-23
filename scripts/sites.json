@@ -1,0 +1,109 @@
+{
+  "defaultSites": [
+    "huaban",
+    "google_images",
+    "pinterest",
+    "zcool"
+  ],
+  "sites": {
+    "pinterest": {
+      "name": "Pinterest",
+      "searchUrl": "https://www.pinterest.com/search/pins/?q={{q}}",
+      "itemPatterns": ["/pin/"],
+      "notes": "Often login wall / blocks automation as unsafe browser."
+    },
+    "behance": {
+      "name": "Behance",
+      "searchUrl": "https://www.behance.net/search/projects?search={{q}}",
+      "itemPatterns": ["/gallery/"],
+      "notes": "May fail to open or show verification."
+    },
+    "dribbble": {
+      "name": "Dribbble",
+      "searchUrl": "https://dribbble.com/search/{{q}}",
+      "itemPatterns": ["/shots/"],
+      "notes": "May show login wall; results are dynamic."
+    },
+    "unsplash": {
+      "name": "Unsplash",
+      "searchUrl": "https://unsplash.com/s/photos/{{slug}}",
+      "itemPatterns": ["/photos/"],
+      "preferImageDomains": ["images.unsplash.com", "plus.unsplash.com"],
+      "notes": "Prefer og:image on item pages."
+    },
+    "pexels": {
+      "name": "Pexels",
+      "searchUrl": "https://www.pexels.com/search/{{q}}/",
+      "itemPatterns": ["/photo/"],
+      "preferImageDomains": ["images.pexels.com"],
+      "notes": "Prefer og:image on item pages."
+    },
+    "designspiration": {
+      "name": "Designspiration",
+      "searchUrl": "https://www.designspiration.com/search/saves/?q={{q}}",
+      "itemPatterns": [],
+      "notes": "May not expose item cards without login; fallback may only get page-level OG."
+    },
+    "cosmos": {
+      "name": "Cosmos",
+      "searchUrl": "https://www.cosmos.so/search?q={{q}}",
+      "itemPatterns": [],
+      "notes": "May fail to open."
+    },
+    "adobe_color": {
+      "name": "Adobe Color",
+      "searchUrl": "https://color.adobe.com/search?q={{q}}",
+      "itemPatterns": ["/color-theme/"],
+      "notes": "May fail to open; dynamic."
+    },
+    "colorhunt": {
+      "name": "Color Hunt",
+      "searchUrl": "https://colorhunt.co/search?q={{q}}",
+      "itemPatterns": ["/palette/"],
+      "notes": "Not a photo site; treat palettes as items and use OG preview image."
+    },
+    "pixabay": {
+      "name": "Pixabay",
+      "searchUrl": "https://pixabay.com/images/search/{{q}}/",
+      "itemPatterns": ["/photos/", "/illustrations/"],
+      "preferImageDomains": ["cdn.pixabay.com"],
+      "notes": "Prefer og:image; may provide 640 previews via OG."
+    },
+    "muzli": {
+      "name": "Muzli",
+      "searchUrl": "https://muz.li/search?q={{q}}",
+      "itemPatterns": [],
+      "notes": "Dynamic; may parse poorly."
+    },
+    "lapa_ninja": {
+      "name": "Lapa Ninja",
+      "searchUrl": "https://www.lapa.ninja/?s={{q}}",
+      "itemPatterns": [],
+      "notes": "May not expose search results reliably; fallback to OG."
+    },
+    "siteinspire": {
+      "name": "Siteinspire",
+      "searchUrl": "https://www.siteinspire.com/search?search={{q}}",
+      "itemPatterns": [],
+      "notes": "May require sign in; fallback to page-level OG."
+    },
+    "huaban": {
+      "name": "花瓣网 (Huaban)",
+      "searchUrl": "https://huaban.com/search/?q={{q}}",
+      "itemPatterns": ["/pins/"],
+      "notes": "May require login / verification; if blocked, will be skipped."
+    },
+    "google_images": {
+      "name": "Google Images",
+      "searchUrl": "https://www.google.com/search?tbm=isch&q={{q}}",
+      "itemPatterns": [],
+      "notes": "Often blocks automation with consent/verify; generally unreliable in headed automation; may be skipped."
+    },
+    "zcool": {
+      "name": "站酷 (ZCOOL)",
+      "searchUrl": "https://www.zcool.com.cn/search/content?word={{q}}",
+      "itemPatterns": ["/work/"],
+      "notes": "Search results are dynamic; may require additional parsing or be skipped."
+    }
+  }
+}

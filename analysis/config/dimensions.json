@@ -1,0 +1,24 @@
+{
+  "dimensions": [
+    {
+      "id": "festival-traits",
+      "dependsOn": []
+    },
+    {
+      "id": "audience",
+      "dependsOn": ["festival-traits"]
+    },
+    {
+      "id": "commerce-strategy",
+      "dependsOn": ["festival-traits", "audience"]
+    },
+    {
+      "id": "color-strategy",
+      "dependsOn": ["festival-traits", "audience", "commerce-strategy"]
+    },
+    {
+      "id": "typography-strategy",
+      "dependsOn": ["festival-traits", "audience", "commerce-strategy"]
+    }
+  ]
+}

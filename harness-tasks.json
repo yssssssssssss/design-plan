@@ -1,0 +1,199 @@
+{
+  "version": 2,
+  "created": "2026-03-23T00:00:00Z",
+  "session_config": {
+    "concurrency_mode": "exclusive",
+    "max_tasks_per_session": 20,
+    "max_sessions": 50
+  },
+  "tasks": [
+    {
+      "id": "task-001",
+      "title": "建立本地控制面基线：初始化版本控制、锁定运行时矩阵、固化基线审计文档",
+      "status": "in_progress",
+      "priority": "P0",
+      "depends_on": [],
+      "attempts": 0,
+      "max_attempts": 3,
+      "started_at_commit": "(no-commit-yet)",
+      "validation": {
+        "command": "test -d .git && test -f doc/standalone-refactor/baseline-audit.md",
+        "timeout_seconds": 60
+      },
+      "on_failure": {
+        "cleanup": null
+      },
+      "error_log": [],
+      "checkpoints": [
+        {
+          "step": 1,
+          "total": 4,
+          "description": "initialized local git repository and captured dependency/runtime baseline",
+          "timestamp": "2026-03-23T10:15:06Z"
+        }
+      ],
+      "completed_at": null
+    },
+    {
+      "id": "task-002",
+      "title": "重构工程拓扑：拆分 core/runtime/web/bridge 边界并统一脚本入口",
+      "status": "pending",
+      "priority": "P0",
+      "depends_on": [
+        "task-001"
+      ],
+      "attempts": 0,
+      "max_attempts": 3,
+      "started_at_commit": null,
+      "validation": {
+        "command": "test -f package.json && test -f scripts/check.mjs && test -f scripts/start.mjs && test -f scripts/run-pipeline.mjs",
+        "timeout_seconds": 60
+      },
+      "on_failure": {
+        "cleanup": null
+      },
+      "error_log": [],
+      "checkpoints": [],
+      "completed_at": null
+    },
+    {
+      "id": "task-003",
+      "title": "统一配置系统：移除个人目录强依赖，保留 agent-browser 与图片生成接口并支持项目内模型配置",
+      "status": "pending",
+      "priority": "P0",
+      "depends_on": [
+        "task-002"
+      ],
+      "attempts": 0,
+      "max_attempts": 3,
+      "started_at_commit": null,
+      "validation": {
+        "command": "node scripts/check.mjs --mode config",
+        "timeout_seconds": 120
+      },
+      "on_failure": {
+        "cleanup": null
+      },
+      "error_log": [],
+      "checkpoints": [],
+      "completed_at": null
+    },
+    {
+      "id": "task-004",
+      "title": "修复并统一依赖/包管理：解决 Node 版本门槛、rollup 缺失、npm/pnpm 混装问题",
+      "status": "pending",
+      "priority": "P0",
+      "depends_on": [
+        "task-002"
+      ],
+      "attempts": 0,
+      "max_attempts": 3,
+      "started_at_commit": null,
+      "validation": {
+        "command": "node scripts/check.mjs --mode install && cd moodboard_2026 && pnpm run check && pnpm run build",
+        "timeout_seconds": 600
+      },
+      "on_failure": {
+        "cleanup": null
+      },
+      "error_log": [],
+      "checkpoints": [],
+      "completed_at": null
+    },
+    {
+      "id": "task-005",
+      "title": "兼容 skills 的浏览器架构：保留 agent-browser 主通路并抽象 driver adapter",
+      "status": "pending",
+      "priority": "P0",
+      "depends_on": [
+        "task-003",
+        "task-004"
+      ],
+      "attempts": 0,
+      "max_attempts": 3,
+      "started_at_commit": null,
+      "validation": {
+        "command": "node scripts/check.mjs --mode browser",
+        "timeout_seconds": 300
+      },
+      "on_failure": {
+        "cleanup": null
+      },
+      "error_log": [],
+      "checkpoints": [],
+      "completed_at": null
+    },
+    {
+      "id": "task-006",
+      "title": "重构分析与图片生成流水线：保留现有接口与产物语义，实现完整独立运行",
+      "status": "pending",
+      "priority": "P0",
+      "depends_on": [
+        "task-003",
+        "task-004"
+      ],
+      "attempts": 0,
+      "max_attempts": 3,
+      "started_at_commit": null,
+      "validation": {
+        "command": "node scripts/check.mjs --mode pipeline",
+        "timeout_seconds": 600
+      },
+      "on_failure": {
+        "cleanup": null
+      },
+      "error_log": [],
+      "checkpoints": [],
+      "completed_at": null
+    },
+    {
+      "id": "task-007",
+      "title": "兼容旧数据：实现 history/public 数据迁移与只读兼容层",
+      "status": "pending",
+      "priority": "P1",
+      "depends_on": [
+        "task-002",
+        "task-006"
+      ],
+      "attempts": 0,
+      "max_attempts": 3,
+      "started_at_commit": null,
+      "validation": {
+        "command": "node scripts/check.mjs --mode migration",
+        "timeout_seconds": 300
+      },
+      "on_failure": {
+        "cleanup": null
+      },
+      "error_log": [],
+      "checkpoints": [],
+      "completed_at": null
+    },
+    {
+      "id": "task-008",
+      "title": "标准验收收口：新环境安装、Web 启动、完整 pipeline、文档与迁移说明",
+      "status": "pending",
+      "priority": "P0",
+      "depends_on": [
+        "task-005",
+        "task-006",
+        "task-007"
+      ],
+      "attempts": 0,
+      "max_attempts": 3,
+      "started_at_commit": null,
+      "validation": {
+        "command": "node scripts/check.mjs --mode acceptance",
+        "timeout_seconds": 900
+      },
+      "on_failure": {
+        "cleanup": null
+      },
+      "error_log": [],
+      "checkpoints": [],
+      "completed_at": null
+    }
+  ],
+  "session_count": 1,
+  "last_session": "2026-03-23T10:13:01Z"
+}

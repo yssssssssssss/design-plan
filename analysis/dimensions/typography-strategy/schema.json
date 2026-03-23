@@ -1,0 +1,14 @@
+{
+  "typographyReasoning": ["..."],
+  "typography": {
+    "pairing": "Heading + Body",
+    "heading": { "family": "...", "weights": [600, 700] },
+    "body": { "family": "...", "weights": [400, 500] },
+    "googleFontsUrl": "https://fonts.googleapis.com/css2?...",
+    "options": [
+      {
+        "name": "Option A (...)"
+      }
+    ]
+  }
+}

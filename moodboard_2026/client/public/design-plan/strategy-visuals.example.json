@@ -1,0 +1,22 @@
+{
+  "runId": "2026-03-11_16-39-25_情人节-海报_96d539",
+  "updatedAt": "2026-03-12T11:15:00+08:00",
+  "referenceLayout": {
+    "title": "Heat Release Color Palette",
+    "description": "将图形形态语言、质感材质光影、动效交互动态作为前列独立策略视觉板块展示。"
+  },
+  "shapeLanguage": {
+    "query": "以大面积几何切割、价格标签块、斜切分区、放射线与卡片堆叠为主，形成价格下探、优惠外放、信息快速命中的视觉语言",
+    "source": "Pinterest",
+    "shots": []
+  },
+  "materialLight": {
+    "query": "金属渐变 玻璃拟态 柔焦高光 缎面材质 发光边缘 电商海报",
+    "source": "Pinterest",
+    "shots": []
+  },
+  "motion": {
+    "prompt": "根据活动动效方向生成一组具体可落地的电商海报/首屏动效方案。",
+    "generated": []
+  }
+}

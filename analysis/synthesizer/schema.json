@@ -1,0 +1,145 @@
+{
+  "title": "...",
+  "strategy": {
+    "coreMindset": "...",
+    "visualTone": "...",
+    "shapeLanguage": "...",
+    "materialLight": "...",
+    "motion": ["..."],
+    "copyTone": "...",
+    "typographyLayout": "...",
+    "scenarioFocus": "...",
+    "enKeywords": ["..."]
+  },
+  "analysisProcess": {
+    "festivalTraits": ["..."],
+    "audience": ["..."],
+    "commerceStrategy": ["..."],
+    "colorReasoning": ["..."],
+    "typographyReasoning": ["..."],
+    "evidenceFromAssets": [
+      {
+        "site": "...",
+        "page_url": "https://...",
+        "image_url": "https://...",
+        "whyRelevant": "..."
+      }
+    ]
+  },
+  "paletteOptions": [
+    {
+      "id": "user-intent",
+      "label": "从用户需求出发",
+      "analysisLens": "完全从用户需求出发",
+      "reasoning": ["..."],
+      "palette": {
+        "systemName": "...",
+        "designIntent": "...",
+        "colorIntent": {
+          "moods": ["..."],
+          "brandSignals": ["..."],
+          "direction": "..."
+        },
+        "seedColor": {
+          "name": "...",
+          "hex": "#FFFFFF",
+          "oklch": "oklch(...)",
+          "reason": "..."
+        },
+        "themeModel": {
+          "method": "Material Theme Builder / HCT-inspired",
+          "accessibility": "..."
+        },
+        "rolePalettes": [],
+        "lightScheme": {},
+        "darkScheme": {},
+        "cssVariables": {}
+      }
+    }
+  ],
+  "selectedPaletteId": "user-intent",
+  "palette": {
+    "systemName": "...",
+    "designIntent": "...",
+    "colorIntent": {
+      "moods": ["..."],
+      "brandSignals": ["..."],
+      "direction": "..."
+    },
+    "seedColor": {
+      "name": "...",
+      "hex": "#FFFFFF",
+      "oklch": "oklch(...)",
+      "reason": "..."
+    },
+    "themeModel": {
+      "method": "Material Theme Builder / HCT-inspired",
+      "accessibility": "..."
+    },
+    "rolePalettes": [
+      {
+        "role": "primary",
+        "description": "...",
+        "tones": [
+          { "tone": 0, "hex": "#000000", "oklch": "oklch(...)" },
+          { "tone": 40, "hex": "#000000", "oklch": "oklch(...)" },
+          { "tone": 80, "hex": "#FFFFFF", "oklch": "oklch(...)" },
+          { "tone": 100, "hex": "#FFFFFF", "oklch": "oklch(...)" }
+        ]
+      }
+    ],
+    "lightScheme": {
+      "primary": "#...",
+      "onPrimary": "#...",
+      "primaryContainer": "#...",
+      "onPrimaryContainer": "#...",
+      "secondary": "#...",
+      "onSecondary": "#...",
+      "tertiary": "#...",
+      "onTertiary": "#...",
+      "surface": "#...",
+      "onSurface": "#...",
+      "surfaceVariant": "#...",
+      "onSurfaceVariant": "#...",
+      "outline": "#...",
+      "error": "#...",
+      "onError": "#..."
+    },
+    "darkScheme": {
+      "primary": "#...",
+      "onPrimary": "#...",
+      "primaryContainer": "#...",
+      "onPrimaryContainer": "#...",
+      "secondary": "#...",
+      "onSecondary": "#...",
+      "tertiary": "#...",
+      "onTertiary": "#...",
+      "surface": "#...",
+      "onSurface": "#...",
+      "surfaceVariant": "#...",
+      "onSurfaceVariant": "#...",
+      "outline": "#...",
+      "error": "#...",
+      "onError": "#..."
+    },
+    "cssVariables": {
+      "--md-sys-color-primary": "#...",
+      "--md-sys-color-on-primary": "#...",
+      "--md-sys-color-surface": "#...",
+      "--md-sys-color-on-surface": "#..."
+    }
+  },
+  "typography": {
+    "pairing": "Heading + Body",
+    "heading": { "family": "...", "weights": [600, 700] },
+    "body": { "family": "...", "weights": [400, 500] },
+    "googleFontsUrl": "https://fonts.googleapis.com/css2?...",
+    "options": [
+      {
+        "name": "Option A (...)"
+      }
+    ]
+  },
+  "keywords": ["..."],
+  "philosophy": "..."
+}

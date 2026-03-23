@@ -1,0 +1,64 @@
+{
+  "colorReasoning": ["..."],
+  "paletteOptions": [
+    {
+      "id": "user-intent",
+      "label": "从用户需求出发",
+      "analysisLens": "完全从用户需求出发",
+      "reasoning": ["..."],
+      "palette": {
+        "systemName": "...",
+        "designIntent": "...",
+        "colorIntent": {
+          "moods": ["..."],
+          "brandSignals": ["..."],
+          "direction": "..."
+        },
+        "seedColor": {
+          "name": "Clear Color Name",
+          "hex": "#RRGGBB",
+          "oklch": "oklch(...)",
+          "reason": "为什么这个颜色适合作为后续主题系统生成的稳定输入"
+        },
+        "themeModel": {
+          "method": "Material Theme Builder / HCT-inspired",
+          "accessibility": "..."
+        },
+        "rolePalettes": [],
+        "lightScheme": {},
+        "darkScheme": {},
+        "cssVariables": {}
+      }
+    },
+    {
+      "id": "commerce-intent",
+      "label": "结合电商销售特征",
+      "analysisLens": "用户需求结合电商销售特征",
+      "reasoning": ["..."],
+      "palette": {
+        "systemName": "...",
+        "designIntent": "...",
+        "colorIntent": {
+          "moods": ["..."],
+          "brandSignals": ["..."],
+          "direction": "..."
+        },
+        "seedColor": {
+          "name": "Clear Color Name",
+          "hex": "#RRGGBB",
+          "oklch": "oklch(...)",
+          "reason": "为什么这个颜色适合作为后续主题系统生成的稳定输入"
+        },
+        "themeModel": {
+          "method": "Material Theme Builder / HCT-inspired",
+          "accessibility": "..."
+        },
+        "rolePalettes": [],
+        "lightScheme": {},
+        "darkScheme": {},
+        "cssVariables": {}
+      }
+    }
+  ],
+  "selectedPaletteId": "user-intent"
+}
