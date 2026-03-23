@@ -51,20 +51,7 @@ pnpm run bootstrap
 - 根目录依赖
 - `moodboard_2026/` Web 依赖
 - 统一到 `pnpm`
-
-### 抓取 / 分析层
-
-```bash
-cd ~/.openclaw/workspace/skills/design-plan
-npm install
-```
-
-### 展示层
-
-```bash
-cd ~/.openclaw/workspace/skills/design-plan/moodboard_2026
-npm install
-```
+- 安装 Playwright 所需浏览器（如尚未安装）
 
 ---
 
@@ -98,6 +85,12 @@ pnpm run run-pipeline -- "618 海报"
 成功后你会看到：
 - `skills/design-plan/history/<runId>/`
 - `skills/design-plan/moodboard_2026/client/public/history/<runId>/`
+
+如果你只是迁移了旧的 `history/` 数据，需要重建前端可读镜像，再执行：
+
+```bash
+node scripts/migrate-history.mjs
+```
 
 ---
 

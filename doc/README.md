@@ -88,7 +88,7 @@ skills/design-plan/
 - `skills/design-plan/SKILL.md`
 - `skills/design-plan/README.md`
 - `skills/design-plan/package.json`
-- `skills/design-plan/package-lock.json`
+- `skills/design-plan/pnpm-lock.yaml`
 - `skills/design-plan/scripts/`
 - `skills/design-plan/analysis/`
 - `skills/design-plan/moodboard_2026/`
@@ -119,7 +119,7 @@ skills/design-plan/
 建议至少具备：
 - Node.js 20.18.1+
 - pnpm
-- OpenClaw 正常可用
+- 可选：OpenClaw / skills 运行环境（仅在你要复用旧配置或桥接 skills 能力时需要）
 
 ### 抓取相关
 如果要使用抓取能力，还需要以下能力之一：
@@ -191,14 +191,22 @@ cd skills/design-plan/moodboard_2026
 pnpm install
 ```
 
-### 4. 检查 RightCodes 配置
-确认目标机器存在：
+### 4. 检查模型配置
+优先推荐在项目根目录执行：
+
+```bash
+cp .env.example .env.local
+```
+
+并填写模型与图片生成所需字段。
+
+如果你希望复用旧配置，也仍兼容：
 
 ```bash
 ~/.openclaw/openclaw.json
 ```
 
-并且包含 `rightcodes` provider 的 `baseUrl` 与 `apiKey`。
+其中可包含历史 `rightcodes` provider 的 `baseUrl` 与 `apiKey`。
 
 ### 5. 如需抓取，检查 browser 依赖
 确保目标机器上可执行：
@@ -307,24 +315,22 @@ node skills/design-plan/scripts/run-single-dimension.mjs 2026-03-11_15-30-32_开
 ### 开发模式
 
 ```bash
-cd skills/design-plan/moodboard_2026
-npm install
-npm run dev
+cd skills/design-plan
+pnpm run start -- --dev
 ```
 
 ### 构建检查
 
 ```bash
-cd skills/design-plan/moodboard_2026
-npm run check
-npm run build
+cd skills/design-plan
+pnpm run check
 ```
 
 ### 本机发布脚本
 
 ```bash
 cd skills/design-plan/moodboard_2026
-npm run publish
+pnpm run publish
 ```
 
 当前发布脚本会：
@@ -376,7 +382,7 @@ skills/design-plan/moodboard_2026/client/public/history/<runId>/
 ### 仍然依赖目标机器环境的部分
 - `agent-browser` 是否可用
 - 浏览器 / CDP 能否正常运行
-- RightCodes 配置是否完整
+- 模型配置是否完整（项目内 `.env.local` / `env.local` 优先，旧 `~/.openclaw/openclaw.json` 兼容）
 - 系统对 Playwright / 浏览器自动化的支持情况
 
 所以更准确地说：
@@ -390,24 +396,36 @@ skills/design-plan/moodboard_2026/client/public/history/<runId>/
 在新机器上，建议按下面顺序验证：
 
 ### 最小验证
-1. `cd skills/design-plan/moodboard_2026`
-2. `npm install`
-3. `npm run check`
-4. `npm run build`
+1. `cd skills/design-plan`
+2. `pnpm run bootstrap`
+3. `pnpm run check`
 
 如果这一步通过，说明展示层基本可用。
 
 ### 完整验证
 1. `cd skills/design-plan`
-2. `npm install`
-3. 检查 `~/.openclaw/openclaw.json`
+2. 检查 `.env.local` / `env.local`（或兼容的 `~/.openclaw/openclaw.json`）
 4. 运行：
 
 ```bash
-node scripts/build-moodboard.mjs "618 海报"
+pnpm run run-pipeline -- "618 海报"
 ```
 
 如果成功生成新的 `history/<runId>/` 与 `client/public/history/<runId>/`，说明核心链路也可用。
+
+### 旧数据补齐 / 重建 public 镜像
+
+如果只迁移了 `history/` 原始数据，或者希望重新生成 `latest.json` / `runs.json`，执行：
+
+```bash
+node scripts/migrate-history.mjs
+```
+
+只做核对不落盘：
+
+```bash
+node scripts/migrate-history.mjs --dry-run
+```
 
 ---
 
@@ -416,7 +434,7 @@ node scripts/build-moodboard.mjs "618 海报"
 - 某些站点会遇到 login wall / captcha / consent wall
 - Pinterest / 部分站点的截图质量与页面结构可能不稳定
 - 当前发布脚本偏向本机使用，而不是跨平台服务部署脚本
-- 新机器如果没有 RightCodes 配置，分析链路不会工作
+- 新机器如果没有模型配置，分析链路不会工作
 - 新机器如果不带历史数据，页面不会自动拥有你这台机器的旧 run 记录
 
 ---

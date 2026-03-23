@@ -94,6 +94,18 @@ function checkAcceptanceMode() {
   checkBrowserMode();
   checkMigrationMode();
   checkInstallMode();
+  const latestPath = path.join(webDir, "client", "public", "design-plan", "latest.json");
+  const runsPath = path.join(webDir, "client", "public", "design-plan", "runs.json");
+  if (!fs.existsSync(latestPath)) fail("latest.json missing");
+  if (!fs.existsSync(runsPath)) fail("runs.json missing");
+  const latest = JSON.parse(fs.readFileSync(latestPath, "utf8"));
+  if (!latest?.runId) fail("latest.json missing runId");
+  const required = ["brief.json", "meta.json", "results.json", "skipped.json", "typography-art.json", "strategy-visuals.json"];
+  for (const name of required) {
+    const filePath = path.join(webDir, "client", "public", "history", latest.runId, name);
+    if (!fs.existsSync(filePath)) fail(`published run missing ${name}: ${latest.runId}`);
+  }
+  console.log(`[check] acceptance latestRun=${latest.runId}`);
 }
 
 function main() {
