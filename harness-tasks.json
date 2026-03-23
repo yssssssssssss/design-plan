@@ -43,7 +43,7 @@
     {
       "id": "task-002",
       "title": "重构工程拓扑：拆分 core/runtime/web/bridge 边界并统一脚本入口",
-      "status": "in_progress",
+      "status": "completed",
       "priority": "P0",
       "depends_on": [
         "task-001"
@@ -65,21 +65,27 @@
           "total": 4,
           "description": "unified root entry scripts and moved browser/config orchestration into runtime libraries",
           "timestamp": "2026-03-23T11:18:16Z"
+        },
+        {
+          "step": 4,
+          "total": 4,
+          "description": "added root bootstrap/check/start/run-pipeline control surface and runtime topology split",
+          "timestamp": "2026-03-23T11:23:18Z"
         }
       ],
-      "completed_at": null
+      "completed_at": "2026-03-23T11:23:18Z"
     },
     {
       "id": "task-003",
       "title": "统一配置系统：移除个人目录强依赖，保留 agent-browser 与图片生成接口并支持项目内模型配置",
-      "status": "pending",
+      "status": "completed",
       "priority": "P0",
       "depends_on": [
         "task-002"
       ],
       "attempts": 0,
       "max_attempts": 3,
-      "started_at_commit": null,
+      "started_at_commit": "66ddc44",
       "validation": {
         "command": "node scripts/check.mjs --mode config",
         "timeout_seconds": 120
@@ -88,20 +94,27 @@
         "cleanup": null
       },
       "error_log": [],
-      "checkpoints": [],
-      "completed_at": null
+      "checkpoints": [
+        {
+          "step": 4,
+          "total": 4,
+          "description": "moved analysis/image/browser configuration discovery into project-local runtime config with legacy fallback",
+          "timestamp": "2026-03-23T11:23:18Z"
+        }
+      ],
+      "completed_at": "2026-03-23T11:23:18Z"
     },
     {
       "id": "task-004",
       "title": "修复并统一依赖/包管理：解决 Node 版本门槛、rollup 缺失、npm/pnpm 混装问题",
-      "status": "pending",
+      "status": "completed",
       "priority": "P0",
       "depends_on": [
         "task-002"
       ],
       "attempts": 0,
       "max_attempts": 3,
-      "started_at_commit": null,
+      "started_at_commit": "66ddc44",
       "validation": {
         "command": "node scripts/check.mjs --mode install && cd moodboard_2026 && pnpm run check && pnpm run build",
         "timeout_seconds": 600
@@ -110,13 +123,20 @@
         "cleanup": null
       },
       "error_log": [],
-      "checkpoints": [],
-      "completed_at": null
+      "checkpoints": [
+        {
+          "step": 4,
+          "total": 4,
+          "description": "unified package manager to pnpm and repaired web build on current Node runtime",
+          "timestamp": "2026-03-23T11:23:18Z"
+        }
+      ],
+      "completed_at": "2026-03-23T11:23:18Z"
     },
     {
       "id": "task-005",
       "title": "兼容 skills 的浏览器架构：保留 agent-browser 主通路并抽象 driver adapter",
-      "status": "pending",
+      "status": "completed",
       "priority": "P0",
       "depends_on": [
         "task-003",
@@ -124,7 +144,7 @@
       ],
       "attempts": 0,
       "max_attempts": 3,
-      "started_at_commit": null,
+      "started_at_commit": "66ddc44",
       "validation": {
         "command": "node scripts/check.mjs --mode browser",
         "timeout_seconds": 300
@@ -133,13 +153,20 @@
         "cleanup": null
       },
       "error_log": [],
-      "checkpoints": [],
-      "completed_at": null
+      "checkpoints": [
+        {
+          "step": 4,
+          "total": 4,
+          "description": "added standalone Playwright driver while preserving agent-browser and skill-compatible driver adapters",
+          "timestamp": "2026-03-23T11:23:18Z"
+        }
+      ],
+      "completed_at": "2026-03-23T11:23:18Z"
     },
     {
       "id": "task-006",
       "title": "重构分析与图片生成流水线：保留现有接口与产物语义，实现完整独立运行",
-      "status": "pending",
+      "status": "completed",
       "priority": "P0",
       "depends_on": [
         "task-003",
@@ -147,7 +174,7 @@
       ],
       "attempts": 0,
       "max_attempts": 3,
-      "started_at_commit": null,
+      "started_at_commit": "f8d5e94",
       "validation": {
         "command": "node scripts/check.mjs --mode pipeline",
         "timeout_seconds": 600
@@ -156,13 +183,26 @@
         "cleanup": null
       },
       "error_log": [],
-      "checkpoints": [],
-      "completed_at": null
+      "checkpoints": [
+        {
+          "step": 1,
+          "total": 4,
+          "description": "prepared full standalone pipeline validation after control surface stabilization",
+          "timestamp": "2026-03-23T11:23:37Z"
+        },
+        {
+          "step": 4,
+          "total": 4,
+          "description": "validated standalone pipeline run 2026-03-23_19-26-26_独立运行验证海报_8d6fc0 and published brief/strategy/typography artifacts",
+          "timestamp": "2026-03-23T11:40:37Z"
+        }
+      ],
+      "completed_at": "2026-03-23T11:40:38Z"
     },
     {
       "id": "task-007",
       "title": "兼容旧数据：实现 history/public 数据迁移与只读兼容层",
-      "status": "pending",
+      "status": "completed",
       "priority": "P1",
       "depends_on": [
         "task-002",
@@ -170,7 +210,7 @@
       ],
       "attempts": 0,
       "max_attempts": 3,
-      "started_at_commit": null,
+      "started_at_commit": "0cc3a5d",
       "validation": {
         "command": "node scripts/check.mjs --mode migration",
         "timeout_seconds": 300
@@ -179,13 +219,20 @@
         "cleanup": null
       },
       "error_log": [],
-      "checkpoints": [],
-      "completed_at": null
+      "checkpoints": [
+        {
+          "step": 4,
+          "total": 4,
+          "description": "executed migrate-history dry-run and full sync; regenerated latest.json/runs.json from legacy-readable history",
+          "timestamp": "2026-03-23T11:40:39Z"
+        }
+      ],
+      "completed_at": "2026-03-23T11:40:40Z"
     },
     {
       "id": "task-008",
       "title": "标准验收收口：新环境安装、Web 启动、完整 pipeline、文档与迁移说明",
-      "status": "pending",
+      "status": "completed",
       "priority": "P0",
       "depends_on": [
         "task-005",
@@ -194,7 +241,7 @@
       ],
       "attempts": 0,
       "max_attempts": 3,
-      "started_at_commit": null,
+      "started_at_commit": "0cc3a5d",
       "validation": {
         "command": "node scripts/check.mjs --mode acceptance",
         "timeout_seconds": 900
@@ -203,10 +250,17 @@
         "cleanup": null
       },
       "error_log": [],
-      "checkpoints": [],
-      "completed_at": null
+      "checkpoints": [
+        {
+          "step": 4,
+          "total": 4,
+          "description": "acceptance check passed and built server served latest.json plus brief.json over localhost",
+          "timestamp": "2026-03-23T11:40:41Z"
+        }
+      ],
+      "completed_at": "2026-03-23T11:40:42Z"
     }
   ],
-  "session_count": 2,
-  "last_session": "2026-03-23T11:17:34Z"
+  "session_count": 3,
+  "last_session": "2026-03-23T11:40:43Z"
 }

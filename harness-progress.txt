@@ -8,3 +8,29 @@
 [2026-03-23T11:18:01Z] [SESSION-2] INIT Session resumed after user-aborted pipeline verification; recovering with git diff and history state check
 [2026-03-23T11:18:16Z] [SESSION-2] Starting [task-002] 重构工程拓扑：拆分 core/runtime/web/bridge 边界并统一脚本入口 (base=66ddc44)
 [2026-03-23T11:18:16Z] [SESSION-2] CHECKPOINT [task-002] step=1/4 "unified root entry scripts and moved browser/config orchestration into runtime libraries"
+[2026-03-23T11:23:18Z] [SESSION-2] CHECKPOINT [task-002] step=4/4 "added root bootstrap/check/start/run-pipeline control surface and runtime topology split"
+[2026-03-23T11:23:18Z] [SESSION-2] Completed [task-002] (commit f8d5e94)
+[2026-03-23T11:23:18Z] [SESSION-2] Starting [task-003] 统一配置系统：移除个人目录强依赖，保留 agent-browser 与图片生成接口并支持项目内模型配置 (base=f8d5e94)
+[2026-03-23T11:23:18Z] [SESSION-2] CHECKPOINT [task-003] step=4/4 "moved analysis/image/browser configuration discovery into project-local runtime config with legacy fallback"
+[2026-03-23T11:23:18Z] [SESSION-2] Completed [task-003] (commit f8d5e94)
+[2026-03-23T11:23:18Z] [SESSION-2] Starting [task-004] 修复并统一依赖/包管理：解决 Node 版本门槛、rollup 缺失、npm/pnpm 混装问题 (base=f8d5e94)
+[2026-03-23T11:23:18Z] [SESSION-2] CHECKPOINT [task-004] step=4/4 "unified package manager to pnpm and repaired web build on current Node runtime"
+[2026-03-23T11:23:18Z] [SESSION-2] Completed [task-004] (commit f8d5e94)
+[2026-03-23T11:23:18Z] [SESSION-2] Starting [task-005] 兼容 skills 的浏览器架构：保留 agent-browser 主通路并抽象 driver adapter (base=f8d5e94)
+[2026-03-23T11:23:18Z] [SESSION-2] CHECKPOINT [task-005] step=4/4 "added standalone Playwright driver while preserving agent-browser and skill-compatible driver adapters"
+[2026-03-23T11:23:18Z] [SESSION-2] Completed [task-005] (commit f8d5e94)
+[2026-03-23T11:23:37Z] [SESSION-2] Starting [task-006] 重构分析与图片生成流水线：保留现有接口与产物语义，实现完整独立运行 (base=f8d5e94)
+[2026-03-23T11:23:37Z] [SESSION-2] CHECKPOINT [task-006] step=1/4 "prepared full standalone pipeline validation after control surface stabilization"
+[2026-03-23T11:40:35Z] [SESSION-3] INIT Resumed harness to close task-006..008 with standalone validation evidence already present
+[2026-03-23T11:40:35Z] [SESSION-3] LOCK acquired (pid=82298)
+[2026-03-23T11:40:36Z] [SESSION-3] INIT Health check: PASS (node=v20.18.1 pnpm=9.12.1 agent-browser=missing openclaw-config=present)
+[2026-03-23T11:40:37Z] [SESSION-3] CHECKPOINT [task-006] step=4/4 "validated standalone pipeline run 2026-03-23_19-26-26_独立运行验证海报_8d6fc0 and published required artifacts"
+[2026-03-23T11:40:38Z] [SESSION-3] Completed [task-006] (commit 0cc3a5d)
+[2026-03-23T11:40:38Z] [SESSION-3] Starting [task-007] 兼容旧数据：实现 history/public 数据迁移与只读兼容层 (base=0cc3a5d)
+[2026-03-23T11:40:39Z] [SESSION-3] CHECKPOINT [task-007] step=4/4 "executed migrate-history dry-run and full sync; regenerated latest.json/runs.json from legacy-readable history"
+[2026-03-23T11:40:40Z] [SESSION-3] Completed [task-007] (commit 0cc3a5d)
+[2026-03-23T11:40:40Z] [SESSION-3] Starting [task-008] 标准验收收口：新环境安装、Web 启动、完整 pipeline、文档与迁移说明 (base=0cc3a5d)
+[2026-03-23T11:40:41Z] [SESSION-3] CHECKPOINT [task-008] step=4/4 "acceptance check passed and built server served latest.json plus brief.json over localhost"
+[2026-03-23T11:40:42Z] [SESSION-3] Completed [task-008] (commit 0cc3a5d)
+[2026-03-23T11:40:43Z] [SESSION-3] STATS tasks_total=8 completed=8 failed=0 pending=0 blocked=0 attempts_total=0 checkpoints=11
+[2026-03-23T11:40:43Z] [SESSION-3] LOCK released
