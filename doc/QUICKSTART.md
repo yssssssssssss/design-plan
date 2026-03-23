@@ -2,6 +2,17 @@
 
 给未来自己或另一台 OpenClaw 机器的最短上手版。
 
+> 2026-03-23 独立运行改造说明  
+> 现在优先使用**项目根目录**作为控制面入口，不再要求先理解 skill 内部脚本分布。  
+> 推荐命令：
+>
+> ```bash
+> pnpm run bootstrap
+> pnpm run check
+> pnpm run start
+> pnpm run run-pipeline -- "618 海报"
+> ```
+
 ---
 
 ## 目标
@@ -28,6 +39,19 @@
 
 ## 1. 安装依赖
 
+### 推荐：根目录统一入口
+
+```bash
+cd /path/to/design-plan
+pnpm run bootstrap
+```
+
+这会负责：
+
+- 根目录依赖
+- `moodboard_2026/` Web 依赖
+- 统一到 `pnpm`
+
 ### 抓取 / 分析层
 
 ```bash
@@ -47,9 +71,8 @@ npm install
 ## 2. 最小验证：先看前端能不能 build
 
 ```bash
-cd ~/.openclaw/workspace/skills/design-plan/moodboard_2026
-npm run check
-npm run build
+cd /path/to/design-plan
+pnpm run check
 ```
 
 如果这一步通过，说明：
@@ -62,14 +85,14 @@ npm run build
 ## 3. 完整验证：生成一个新 run
 
 在跑之前，先确认：
-- `~/.openclaw/openclaw.json` 中有 RightCodes 配置
-- 本机可执行 `agent-browser`
+- 已在项目根目录 `env.local` 或 `.env.local` 配好模型与图片生成配置
+- 本机可执行 `agent-browser`，或使用独立 Playwright / CDP / skills browser 能力
 
 然后运行：
 
 ```bash
-cd ~/.openclaw/workspace/skills/design-plan
-node scripts/build-moodboard.mjs "618 海报"
+cd /path/to/design-plan
+pnpm run run-pipeline -- "618 海报"
 ```
 
 成功后你会看到：
@@ -83,15 +106,15 @@ node scripts/build-moodboard.mjs "618 海报"
 ### 开发模式
 
 ```bash
-cd ~/.openclaw/workspace/skills/design-plan/moodboard_2026
-npm run dev
+cd /path/to/design-plan
+pnpm run start -- --dev
 ```
 
 ### 生产构建
 
 ```bash
-cd ~/.openclaw/workspace/skills/design-plan/moodboard_2026
-npm run publish
+cd /path/to/design-plan
+pnpm run start
 ```
 
 ---
@@ -101,7 +124,7 @@ npm run publish
 ### 单次完整流程
 
 ```bash
-node scripts/build-moodboard.mjs "618 海报"
+pnpm run run-pipeline -- "618 海报"
 ```
 
 ### 自动补跑直到截图尽量完整
@@ -136,19 +159,20 @@ node scripts/run-single-dimension.mjs <runId> typography-strategy --force --with
 先跑：
 
 ```bash
-cd moodboard_2026
-npm run check
+pnpm run check
 ```
 
 ### 生成 brief 失败
 先检查：
-- `~/.openclaw/openclaw.json`
-- `models.providers.rightcodes.baseUrl`
-- `models.providers.rightcodes.apiKey`
+- `env.local` / `.env.local`
+- `DESIGN_PLAN_MODEL_BASE_URL`
+- `DESIGN_PLAN_MODEL_API_KEY`
+- `DESIGN_PLAN_MODEL_ID`
 
 ### 抓取失败
 先检查：
 - `agent-browser --help`
+- `node scripts/run.mjs "<query>" --driver playwright --headed`
 - 浏览器 / 自动化环境是否可用
 - 是否遇到 login wall / captcha
 

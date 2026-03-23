@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import path from "node:path";
+import { resolveAnalysisModelConfig } from "./runtime-config.mjs";
 
 export async function httpJson(url, { method = "GET", headers = {}, body } = {}) {
   const res = await fetch(url, {
@@ -32,42 +32,7 @@ export async function httpEventStream(url, { method = "POST", headers = {}, body
 }
 
 export function loadAnalysisModelConfig() {
-  const p = path.join(process.env.HOME || "", ".openclaw", "openclaw.json");
-  const cfg = JSON.parse(fs.readFileSync(p, "utf8"));
-
-  const primaryRef = cfg?.agents?.defaults?.model?.primary || "";
-  const [providerName, preferredModelId] = String(primaryRef).split("/");
-  const providers = cfg?.models?.providers || {};
-
-  const provider = providerName ? providers?.[providerName] : null;
-  if (provider?.baseUrl && provider?.apiKey) {
-    const providerModelId = provider?.models?.find?.((m) => m?.id === preferredModelId)?.id || provider?.models?.[0]?.id || preferredModelId;
-    return {
-      providerName,
-      baseUrl: String(provider.baseUrl || "").replace(/\/$/, ""),
-      apiKey: provider.apiKey,
-      modelId: providerModelId,
-      api: provider?.api || provider?.models?.[0]?.api || "chat-completions",
-      auth: provider?.auth || "bearer",
-      authHeader: provider?.authHeader !== false,
-    };
-  }
-
-  for (const [name, prov] of Object.entries(providers)) {
-    if (prov?.baseUrl && prov?.apiKey) {
-      return {
-        providerName: name,
-        baseUrl: String(prov.baseUrl || "").replace(/\/$/, ""),
-        apiKey: prov.apiKey,
-        modelId: prov?.models?.[0]?.id || "",
-        api: prov?.api || prov?.models?.[0]?.api || "chat-completions",
-        auth: prov?.auth || "bearer",
-        authHeader: prov?.authHeader !== false,
-      };
-    }
-  }
-
-  throw new Error("No usable analysis model provider found in ~/.openclaw/openclaw.json");
+  return resolveAnalysisModelConfig();
 }
 
 export function safeJsonParse(s) {

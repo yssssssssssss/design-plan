@@ -5,7 +5,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 echo "[publish] build"
-npm run build
+pnpm run build
 
 echo "[publish] sync client/public -> dist/public"
 rsync -a client/public/ dist/public/

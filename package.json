@@ -1,4 +1,18 @@
 {
+  "name": "design-plan",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.12.1",
+  "engines": {
+    "node": ">=20.18.1"
+  },
+  "scripts": {
+    "bootstrap": "node scripts/bootstrap.mjs",
+    "check": "node scripts/check.mjs",
+    "start": "node scripts/start.mjs",
+    "run-pipeline": "node scripts/run-pipeline.mjs",
+    "scrape": "node scripts/run.mjs"
+  },
   "devDependencies": {
     "playwright": "^1.58.2"
   }

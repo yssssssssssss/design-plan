@@ -8,6 +8,23 @@
 
 这份 README 按**安全模式**编写：只补说明，不改现有功能逻辑。
 
+> 2026-03-23 起，项目新增“独立运行控制面”。  
+> 推荐从项目根目录运行，而不是直接手敲分散脚本：
+>
+> ```bash
+> pnpm run bootstrap
+> pnpm run check
+> pnpm run start
+> pnpm run run-pipeline -- "618 海报"
+> ```
+
+> 项目内配置优先读取：
+>
+> - `.env.local`
+> - `env.local`
+>
+> 仍兼容读取旧的 `~/.openclaw/openclaw.json`，但它不再是唯一前提。
+
 ---
 
 ## 现在包含什么
@@ -100,28 +117,36 @@ skills/design-plan/
 
 ### 基础环境
 建议至少具备：
-- Node.js 22+
-- npm
+- Node.js 20.18.1+
+- pnpm
 - OpenClaw 正常可用
 
 ### 抓取相关
-如果要使用抓取能力，还需要：
-- `agent-browser` CLI 可用
-- 或使用 CDP 模式连接可调试浏览器
-- Playwright 相关依赖可安装
+如果要使用抓取能力，还需要以下能力之一：
+
+- `agent-browser`
+- 独立 Playwright（推荐独立运行时默认）
+- CDP 模式连接本地可调试浏览器
+- skills / browser bridge
 
 `skills/design-plan/package.json` 当前包含：
 - `playwright`
 
 ### 分析相关
-分析链路当前依赖 RightCodes 模型配置。
+分析链路优先读取项目内配置：
 
-代码会读取：
+- `.env.local`
+- `env.local`
+
+关键字段：
+
+- `DESIGN_PLAN_MODEL_BASE_URL`
+- `DESIGN_PLAN_MODEL_API_KEY`
+- `DESIGN_PLAN_MODEL_ID`
+
+兼容旧路径：
+
 - `~/.openclaw/openclaw.json`
-
-并要求其中存在：
-- `models.providers.rightcodes.baseUrl`
-- `models.providers.rightcodes.apiKey`
 
 如果缺少这些配置，分析阶段会失败。
 
@@ -140,20 +165,30 @@ skills/design-plan/
 ~/.openclaw/workspace/skills/design-plan
 ```
 
-### 2. 安装抓取层依赖
-在 `skills/design-plan/` 下：
+### 2. 安装依赖
+
+推荐直接在项目根目录执行：
 
 ```bash
 cd skills/design-plan
-npm install
+pnpm run bootstrap
 ```
 
-### 3. 安装展示层依赖
+如果你仍要手动装，才分成下面两步：
+
+#### 抓取层 / 根目录依赖
+
+```bash
+cd skills/design-plan
+pnpm install
+```
+
+#### 展示层依赖
 在 `skills/design-plan/moodboard_2026/` 下：
 
 ```bash
 cd skills/design-plan/moodboard_2026
-npm install
+pnpm install
 ```
 
 ### 4. 检查 RightCodes 配置

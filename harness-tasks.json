@@ -10,12 +10,12 @@
     {
       "id": "task-001",
       "title": "建立本地控制面基线：初始化版本控制、锁定运行时矩阵、固化基线审计文档",
-      "status": "in_progress",
+      "status": "completed",
       "priority": "P0",
       "depends_on": [],
       "attempts": 0,
       "max_attempts": 3,
-      "started_at_commit": "(no-commit-yet)",
+      "started_at_commit": "66ddc44",
       "validation": {
         "command": "test -d .git && test -f doc/standalone-refactor/baseline-audit.md",
         "timeout_seconds": 60
@@ -30,21 +30,27 @@
           "total": 4,
           "description": "initialized local git repository and captured dependency/runtime baseline",
           "timestamp": "2026-03-23T10:15:06Z"
+        },
+        {
+          "step": 4,
+          "total": 4,
+          "description": "captured baseline audit and committed rollback anchor",
+          "timestamp": "2026-03-23T10:17:02Z"
         }
       ],
-      "completed_at": null
+      "completed_at": "2026-03-23T10:17:02Z"
     },
     {
       "id": "task-002",
       "title": "重构工程拓扑：拆分 core/runtime/web/bridge 边界并统一脚本入口",
-      "status": "pending",
+      "status": "in_progress",
       "priority": "P0",
       "depends_on": [
         "task-001"
       ],
       "attempts": 0,
       "max_attempts": 3,
-      "started_at_commit": null,
+      "started_at_commit": "66ddc44",
       "validation": {
         "command": "test -f package.json && test -f scripts/check.mjs && test -f scripts/start.mjs && test -f scripts/run-pipeline.mjs",
         "timeout_seconds": 60
@@ -53,7 +59,14 @@
         "cleanup": null
       },
       "error_log": [],
-      "checkpoints": [],
+      "checkpoints": [
+        {
+          "step": 1,
+          "total": 4,
+          "description": "unified root entry scripts and moved browser/config orchestration into runtime libraries",
+          "timestamp": "2026-03-23T11:18:16Z"
+        }
+      ],
       "completed_at": null
     },
     {
@@ -194,6 +207,6 @@
       "completed_at": null
     }
   ],
-  "session_count": 1,
-  "last_session": "2026-03-23T10:13:01Z"
+  "session_count": 2,
+  "last_session": "2026-03-23T11:17:34Z"
 }

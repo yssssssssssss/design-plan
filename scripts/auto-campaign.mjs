@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { getRuntimeConfig } from "./lib/runtime-config.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -14,7 +15,7 @@ const MAX_ATTEMPTS = 4;
 const MIN_SCREENSHOT_BYTES = 45 * 1024;
 
 function usage(code = 0) {
-  console.log(`Usage:\n  node skills/design-plan/scripts/auto-campaign.mjs "<query>" [--n 3] [--max-attempts 4] [--driver-mode auto|cdp|agent] [--cdp http://127.0.0.1:18800] [--no-index]\n\nWhat it does:\n  1) Build/publish a moodboard run\n  2) Verify each target site has search-1/2/3 screenshots\n  3) Retry automatically if incomplete\n  4) Prefer CDP when available, fallback to agent only on driver-level failure\n  5) Update campaign_index.json when query maps to a known campaign node`);
+  console.log(`Usage:\n  node skills/design-plan/scripts/auto-campaign.mjs "<query>" [--n 3] [--max-attempts 4] [--driver-mode auto|playwright|cdp|agent] [--cdp http://127.0.0.1:18800] [--no-index]\n\nWhat it does:\n  1) Build/publish a moodboard run\n  2) Verify each target site has search-1/2/3 screenshots\n  3) Retry automatically if incomplete\n  4) Prefer standalone Playwright first, then CDP, then agent-browser on driver-level failure\n  5) Update campaign_index.json when query maps to a known campaign node`);
   process.exit(code);
 }
 
@@ -22,7 +23,15 @@ function parseArgs(argv) {
   const rest = argv.slice(2);
   if (!rest.length) usage(1);
   if (rest[0] === "--help" || rest[0] === "-h") usage(0);
-  const args = { query: rest[0], n: 3, maxAttempts: MAX_ATTEMPTS, updateIndex: true, driverMode: 'auto', cdp: 'http://127.0.0.1:18800' };
+  const runtime = getRuntimeConfig(skillDir);
+  const args = {
+    query: rest[0],
+    n: 3,
+    maxAttempts: MAX_ATTEMPTS,
+    updateIndex: true,
+    driverMode: "auto",
+    cdp: runtime.browser.cdpUrl || "http://127.0.0.1:18800",
+  };
   for (let i = 1; i < rest.length; i++) {
     const a = rest[i];
     if (a === "--n") args.n = Number(rest[++i]);
@@ -35,7 +44,7 @@ function parseArgs(argv) {
   if (!args.query) usage(1);
   if (!Number.isFinite(args.n) || args.n <= 0) throw new Error("--n must be a positive number");
   if (!Number.isFinite(args.maxAttempts) || args.maxAttempts <= 0) throw new Error("--max-attempts must be a positive number");
-  if (!['auto', 'cdp', 'agent'].includes(args.driverMode)) throw new Error("--driver-mode must be auto, cdp, or agent");
+  if (!["auto", "playwright", "cdp", "agent"].includes(args.driverMode)) throw new Error("--driver-mode must be auto, playwright, cdp, or agent");
   return args;
 }
 
@@ -99,6 +108,9 @@ function isDriverLevelFailure(error) {
     "No new history run directory was created",
     "ERR_CONNECTION_REFUSED",
     "Could not connect",
+    "Executable doesn't exist",
+    "browserType.launch",
+    "Failed to launch",
   ].some((token) => msg.includes(token));
 }
 
@@ -225,7 +237,8 @@ async function main() {
   let targetSites = SITE_IDS.slice();
 
   const cdpAvailable = probeCdp(args.cdp);
-  let activeDriver = args.driverMode === 'auto' ? (cdpAvailable ? 'cdp' : 'agent') : args.driverMode;
+  const driverFallbackOrder = args.driverMode === "auto" ? ["playwright", ...(cdpAvailable ? ["cdp"] : []), "agent"] : [args.driverMode];
+  let activeDriver = driverFallbackOrder[0];
   console.log(`[auto-campaign] Driver mode: ${args.driverMode}`);
   console.log(`[auto-campaign] CDP probe (${args.cdp}): ${cdpAvailable ? 'available' : 'unavailable'}`);
   console.log(`[auto-campaign] Selected driver: ${activeDriver}`);
@@ -235,13 +248,13 @@ async function main() {
     try {
       runId = runBuild(args.query, args.n, targetSites, { driver: activeDriver, cdp: args.cdp });
     } catch (error) {
-      if (args.driverMode === 'auto' && activeDriver === 'cdp' && isDriverLevelFailure(error)) {
-        console.warn(`[auto-campaign] CDP driver failed at driver level, falling back to agent: ${String(error?.message || error)}`);
-        activeDriver = 'agent';
-        runId = runBuild(args.query, args.n, targetSites, { driver: activeDriver, cdp: args.cdp });
-      } else {
-        throw error;
-      }
+      if (!(args.driverMode === "auto" && isDriverLevelFailure(error))) throw error;
+      const currentIndex = driverFallbackOrder.indexOf(activeDriver);
+      const nextDriver = driverFallbackOrder[currentIndex + 1];
+      if (!nextDriver) throw error;
+      console.warn(`[auto-campaign] Driver ${activeDriver} failed at driver level, falling back to ${nextDriver}: ${String(error?.message || error)}`);
+      activeDriver = nextDriver;
+      runId = runBuild(args.query, args.n, targetSites, { driver: activeDriver, cdp: args.cdp });
     }
 
     const status = screenshotStatus(runId);

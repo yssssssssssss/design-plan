@@ -11,6 +11,7 @@ import { ensureDir, readCsv, writeJson } from "./lib/design-plan-utils.mjs";
 import { updateHistoryIndex } from "./lib/history-index.mjs";
 import { exportThemeTokensForRun } from "./lib/theme-token-export.mjs";
 import { loadAnalysisModelConfig } from "./lib/brief-model.mjs";
+import { getImageApiConfig, getRuntimeConfig } from "./lib/runtime-config.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -18,14 +19,24 @@ const skillDir = path.resolve(__dirname, "..");
 const moodboardDir = path.join(skillDir, "moodboard_2026");
 
 function usage(code = 0) {
-  console.log(`Usage:\n  node skills/design-plan/scripts/build-moodboard.mjs "<query>" [--n 3] [--sites a,b,c] [--interactive] [--driver agent|cdp|user|chrome-relay] [--cdp http://127.0.0.1:9222]`);
+  console.log(
+    `Usage:\n  node skills/design-plan/scripts/build-moodboard.mjs "<query>" [--n 3] [--sites a,b,c] [--interactive] [--driver playwright|agent|cdp|user|chrome-relay] [--cdp http://127.0.0.1:9222]`
+  );
   process.exit(code);
 }
 
 function parseArgs(argv) {
   const rest = argv.slice(2);
   if (!rest.length) usage(1);
-  const args = { query: rest[0], n: 3, sites: null, interactive: false, driver: "agent", cdp: "http://127.0.0.1:9222" };
+  const runtime = getRuntimeConfig(skillDir);
+  const args = {
+    query: rest[0],
+    n: 3,
+    sites: null,
+    interactive: false,
+    driver: runtime.browser.defaultDriver || "playwright",
+    cdp: runtime.browser.cdpUrl || "http://127.0.0.1:9222",
+  };
   for (let i = 1; i < rest.length; i++) {
     const a = rest[i];
     if (a === "--n") args.n = Number(rest[++i]);
@@ -339,11 +350,7 @@ function readSimpleEnvFile(filePath) {
   }
 }
 
-const designPlanEnv = readSimpleEnvFile(path.join(skillDir, "env.local"));
-const GEMINI_API_URL = designPlanEnv.VITE_GEMINI_IMAGE_API_URL || "https://modelservice.jdcloud.com/v1/images/gemini_flash/generations";
-const GEMINI_API_KEY = designPlanEnv.VITE_GEMINI_API_KEY || "";
-const JIMENG_API_URL = designPlanEnv.VITE_JIMENG_IMAGE_API_URL || "https://modelservice.jdcloud.com/v1/imageEdit/generations";
-const JIMENG_API_KEY = designPlanEnv.VITE_JIMENG_API_KEY || GEMINI_API_KEY;
+const { GEMINI_API_URL, GEMINI_API_KEY, JIMENG_API_URL, JIMENG_API_KEY } = getImageApiConfig(skillDir);
 
 function ensureDataUrl(imageData, mimeType = "image/jpeg") {
   const trimmed = String(imageData || "").trim();
@@ -479,7 +486,7 @@ async function main() {
   } else {
     const runScript = path.join(skillDir, "scripts", "run.mjs");
     const shotsDir = path.join(historyDir, "screenshots");
-    const runArgs = [args.query, "--n", String(args.n), "--out", outCsv, "--skipped", skippedCsv, "--screenshots", shotsDir];
+    const runArgs = [args.query, "--driver", args.driver, "--n", String(args.n), "--out", outCsv, "--skipped", skippedCsv, "--screenshots", shotsDir];
     if (args.sites) runArgs.push("--sites", args.sites);
     if (args.interactive) runArgs.push("--interactive");
     console.log(`\n[design-plan] Running scraper for query: ${args.query}`);

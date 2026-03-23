@@ -13,7 +13,10 @@ moodboard_2026/dist/
 out/*.csv
 out/*-skipped.csv
 out/
+reports/
 env.local
+.env
+.env.local
 harness-tasks.json.bak
 moodboard_2026/.manus-logs/
 
