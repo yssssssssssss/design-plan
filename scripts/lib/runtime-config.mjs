@@ -34,6 +34,12 @@ function toBool(value, fallback = false) {
   return ["1", "true", "yes", "on"].includes(String(value).trim().toLowerCase());
 }
 
+function toNumber(value, fallback) {
+  if (value === undefined || value === null || value === "") return fallback;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
+
 function detectDefaultPlaywrightChannel() {
   const candidates = [
     "/Applications/Google Chrome.app",
@@ -74,6 +80,9 @@ export function getRuntimeConfig(rootDir = defaultRootDir) {
       cdpUrl: env.DESIGN_PLAN_BROWSER_CDP_URL || env.CDP_URL || "http://127.0.0.1:18800",
       playwrightChannel: env.DESIGN_PLAN_PLAYWRIGHT_CHANNEL || detectDefaultPlaywrightChannel(),
       playwrightHeadless: toBool(env.DESIGN_PLAN_PLAYWRIGHT_HEADLESS, false),
+      playwrightUserDataDir: env.DESIGN_PLAN_PLAYWRIGHT_USER_DATA_DIR || "",
+      waitAfterNavigateMs: toNumber(env.DESIGN_PLAN_BROWSER_INITIAL_WAIT_MS, 5000),
+      waitBetweenShotsMs: toNumber(env.DESIGN_PLAN_BROWSER_WAIT_MS, 3000),
     },
     analysis: {
       providerName: env.DESIGN_PLAN_MODEL_PROVIDER || env.ANALYSIS_MODEL_PROVIDER || "",

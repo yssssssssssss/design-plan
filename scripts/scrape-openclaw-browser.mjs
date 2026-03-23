@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { getRuntimeConfig } from './lib/runtime-config.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -120,6 +121,7 @@ function copyIfExists(src, dst) {
 
 function main() {
   const args = parseArgs(process.argv);
+  const runtime = getRuntimeConfig(baseDir);
   const conf = readJson(path.join(baseDir, 'scripts', 'sites.json'));
   const q = encodeQuery(args.query);
   const slug = slugify(args.query);
@@ -154,14 +156,14 @@ function main() {
 
     resize(args.profile, targetId, 1600, 1200);
     navigate(args.profile, targetId, searchUrl);
-    wait(args.profile, targetId, 3500);
+    wait(args.profile, targetId, Math.max(3500, runtime.browser.waitAfterNavigateMs));
 
     for (let i = 1; i <= 3; i++) {
       const shotSrc = screenshot(args.profile, targetId);
       const shotDst = path.join(screenshotsDir, `${siteId}.search-${i}.png`);
       copyIfExists(shotSrc, shotDst);
       safeOcBrowser(args.profile, ['press', 'PageDown', '--target-id', targetId]);
-      wait(args.profile, targetId, 700);
+      wait(args.profile, targetId, runtime.browser.waitBetweenShotsMs);
     }
 
     const snap = snapshot(args.profile, targetId);

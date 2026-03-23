@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { getRuntimeConfig } from './lib/runtime-config.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -376,6 +377,7 @@ function maybePkillChromeForTesting(enabled) {
 
 async function main() {
   const args = parseArgs(process.argv);
+  const runtime = getRuntimeConfig(baseDir);
   const conf = readJson(path.join(baseDir, 'scripts', 'sites.json'));
 
   const q = encodeQuery(args.query);
@@ -425,6 +427,7 @@ async function main() {
     }
 
     const s = snapshot(session, 24);
+    safeAb(['wait', String(runtime.browser.waitBetweenShotsMs), '--session', session]);
 
     // Screenshot: search page (3 viewports). After each shot, scroll down by one viewport height.
     for (let i = 1; i <= SEARCH_SHOTS; i++) {
@@ -432,7 +435,7 @@ async function main() {
       safeShot(session, siteShot, { full: false });
       // scroll by ~1 viewport
       safeAb(['scroll', 'down', '720', '--session', session]);
-      safeAb(['wait', '500', '--session', session]);
+      safeAb(['wait', String(runtime.browser.waitBetweenShotsMs), '--session', session]);
     }
 
     const reason = blockedReason(s, siteId);

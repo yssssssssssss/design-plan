@@ -85,6 +85,8 @@ export async function scrapeScreenshotSites({
   out,
   skipped,
   screenshots,
+  waitAfterNavigateMs = 5000,
+  waitBetweenShotsMs = 3000,
   openPage,
   closeAll,
 }) {
@@ -122,10 +124,10 @@ export async function scrapeScreenshotSites({
       let navTimedOut = false;
       try {
         await page.goto(searchUrl, { waitUntil: "commit", timeout: 20000 });
-        await humanWait(page, 5000);
+        await humanWait(page, waitAfterNavigateMs);
       } catch {
         navTimedOut = true;
-        await humanWait(page, 5000).catch(() => {});
+        await humanWait(page, waitAfterNavigateMs).catch(() => {});
       }
 
       const currentUrl = page.url();
@@ -142,7 +144,7 @@ export async function scrapeScreenshotSites({
         const shot = path.join(screenshotsDir, `${siteId}.search-${i}.png`);
         await page.screenshot({ path: shot, fullPage: false }).catch(() => {});
         await page.mouse.wheel(0, 850).catch(() => {});
-        await humanWait(page, 700);
+        await humanWait(page, waitBetweenShotsMs);
       }
 
       if (signals.hardVerification) {

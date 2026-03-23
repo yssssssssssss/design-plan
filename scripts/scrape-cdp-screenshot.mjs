@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { getRuntimeConfig } from './lib/runtime-config.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -73,6 +74,7 @@ async function humanWait(page, ms) {
 
 async function main() {
   const args = parseArgs(process.argv);
+  const runtime = getRuntimeConfig(baseDir);
   const conf = readJson(path.join(baseDir, 'scripts', 'sites.json'));
   const q = encodeQuery(args.query);
   const slug = slugify(args.query);
@@ -99,10 +101,10 @@ async function main() {
     let navTimedOut = false;
     try {
       await page.goto(searchUrl, { waitUntil: 'commit', timeout: 20000 });
-      await humanWait(page, 5000);
+      await humanWait(page, runtime.browser.waitAfterNavigateMs);
     } catch (e) {
       navTimedOut = true;
-      await humanWait(page, 5000).catch(() => {});
+      await humanWait(page, runtime.browser.waitAfterNavigateMs).catch(() => {});
     }
 
     const currentUrl = page.url();
@@ -119,7 +121,7 @@ async function main() {
       const shot = path.join(screenshotsDir, `${siteId}.search-${i}.png`);
       await page.screenshot({ path: shot, fullPage: false }).catch(() => {});
       await page.mouse.wheel(0, 850).catch(() => {});
-      await humanWait(page, 700);
+      await humanWait(page, runtime.browser.waitBetweenShotsMs);
     }
 
     if (signals.hardVerification) {

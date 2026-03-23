@@ -11,7 +11,7 @@ const baseDir = path.resolve(__dirname, "..");
 
 function usage(code = 0) {
   console.log(
-    `Usage:\n  node scripts/scrape-playwright-screenshot.mjs "<query>" [--sites a,b,c] [--out out/results.csv] [--skipped out/skipped.csv] [--screenshots out/screenshots] [--channel chrome|msedge|chromium] [--headed]`
+    `Usage:\n  node scripts/scrape-playwright-screenshot.mjs "<query>" [--sites a,b,c] [--out out/results.csv] [--skipped out/skipped.csv] [--screenshots out/screenshots] [--channel chrome|msedge|chromium] [--headed] [--user-data-dir /path/to/profile]`
   );
   process.exit(code);
 }
@@ -30,6 +30,9 @@ function parseArgs(argv) {
     screenshots: "out/screenshots",
     channel: runtime.browser.playwrightChannel || "",
     headless: runtime.browser.playwrightHeadless,
+    userDataDir: runtime.browser.playwrightUserDataDir || "",
+    waitAfterNavigateMs: runtime.browser.waitAfterNavigateMs,
+    waitBetweenShotsMs: runtime.browser.waitBetweenShotsMs,
   };
 
   for (let i = 1; i < rest.length; i++) {
@@ -41,6 +44,7 @@ function parseArgs(argv) {
     else if (a === "--channel") args.channel = String(rest[++i]);
     else if (a === "--headed") args.headless = false;
     else if (a === "--headless") args.headless = true;
+    else if (a === "--user-data-dir") args.userDataDir = String(rest[++i] || "");
     else if (a === "--help" || a === "-h") usage(0);
   }
   return args;
@@ -62,10 +66,28 @@ function launchOptions(channel, headless) {
 
 async function main() {
   const args = parseArgs(process.argv);
-  const browser = await chromium.launch(launchOptions(args.channel, args.headless));
-  const context = await browser.newContext({
-    viewport: { width: 1600, height: 1200 },
-  });
+  let browser = null;
+  let context = null;
+  let closeAll = async () => {};
+
+  if (args.userDataDir) {
+    context = await chromium.launchPersistentContext(args.userDataDir, {
+      ...launchOptions(args.channel, args.headless),
+      viewport: { width: 1600, height: 1200 },
+    });
+    closeAll = async () => {
+      await context.close().catch(() => {});
+    };
+  } else {
+    browser = await chromium.launch(launchOptions(args.channel, args.headless));
+    context = await browser.newContext({
+      viewport: { width: 1600, height: 1200 },
+    });
+    closeAll = async () => {
+      await context.close().catch(() => {});
+      await browser.close().catch(() => {});
+    };
+  }
 
   const result = await scrapeScreenshotSites({
     baseDir,
@@ -74,6 +96,8 @@ async function main() {
     out: args.out,
     skipped: args.skipped,
     screenshots: args.screenshots,
+    waitAfterNavigateMs: args.waitAfterNavigateMs,
+    waitBetweenShotsMs: args.waitBetweenShotsMs,
     openPage: async () => {
       const page = await context.newPage();
       return {
@@ -81,10 +105,7 @@ async function main() {
         close: async () => page.close().catch(() => {}),
       };
     },
-    closeAll: async () => {
-      await context.close().catch(() => {});
-      await browser.close().catch(() => {});
-    },
+    closeAll,
   });
 
   console.log(`Wrote: ${result.outPath}`);

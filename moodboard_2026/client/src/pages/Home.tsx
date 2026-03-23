@@ -292,88 +292,6 @@ function inferMotionTheme(brief: Brief | null, meta: Meta | null, strategyVisual
   return 'generic';
 }
 
-function inferMotionKind(text: string): 'glow' | 'float' | 'enter' | 'pop' | 'shimmer' | 'generic' {
-  const value = text.toLowerCase();
-  if (/扩散|呼吸|月晕|光感|波纹/.test(text)) return 'glow';
-  if (/浮动|漂移|漂浮|轻微上浮|缓动/.test(text)) return 'float';
-  if (/进场|渐进|渐显|淡入|显现|出现顺序/.test(text)) return 'enter';
-  if (/弹出|弹入|脉冲|按钮|cta|强调/.test(value + text)) return 'pop';
-  if (/扫光|高亮|闪现|闪烁/.test(text)) return 'shimmer';
-  return 'generic';
-}
-
-function renderBriefMotionPreview(text: string, idx: number) {
-  const kind = inferMotionKind(text);
-  const title = ['Moon / Glow', 'Float', 'Enter', 'Pop', 'Shimmer', 'Motion'][idx % 6];
-
-  if (kind === 'glow') {
-    return (
-      <div className="relative h-44 overflow-hidden rounded-[24px] border border-amber-100 bg-[radial-gradient(circle_at_top,#fff7db,transparent_45%),linear-gradient(180deg,#fffaf0_0%,#f6ead0_100%)]">
-        <div className="absolute left-1/2 top-10 h-20 w-20 -translate-x-1/2 rounded-full bg-[#F6D36D] opacity-95 shadow-[0_0_45px_rgba(246,211,109,0.65)]" style={{ animation: 'briefGlowPulse 2.8s ease-in-out infinite' }} />
-        <div className="absolute left-1/2 top-10 h-20 w-20 -translate-x-1/2 rounded-full border border-[#F3C95C]/70" style={{ animation: 'briefHaloExpand 2.8s ease-out infinite' }} />
-        <div className="absolute left-1/2 top-10 h-20 w-20 -translate-x-1/2 rounded-full border border-[#F3C95C]/40" style={{ animation: 'briefHaloExpand 2.8s ease-out 0.9s infinite' }} />
-        <div className="absolute inset-x-0 bottom-5 text-center text-xs font-medium uppercase tracking-[0.24em] text-amber-700/70">Glow / Breathing</div>
-      </div>
-    );
-  }
-
-  if (kind === 'float') {
-    return (
-      <div className="relative h-44 overflow-hidden rounded-[24px] border border-sky-100 bg-[linear-gradient(180deg,#f6fbff_0%,#e7f2ff_100%)]">
-        <div className="absolute left-10 top-16 h-16 w-16 rounded-full bg-white/90 shadow-[0_20px_40px_rgba(96,165,250,0.18)]" style={{ animation: 'briefFloatY 3.2s ease-in-out infinite' }} />
-        <div className="absolute left-1/2 top-10 h-20 w-20 -translate-x-1/2 rounded-full bg-sky-200/90 shadow-[0_20px_50px_rgba(56,189,248,0.25)]" style={{ animation: 'briefFloatY 3.6s ease-in-out 0.3s infinite' }} />
-        <div className="absolute right-10 top-20 h-12 w-12 rounded-full bg-cyan-100 shadow-[0_16px_32px_rgba(34,211,238,0.18)]" style={{ animation: 'briefFloatY 2.9s ease-in-out 0.5s infinite' }} />
-        <div className="absolute inset-x-0 bottom-5 text-center text-xs font-medium uppercase tracking-[0.24em] text-sky-700/70">Floating Elements</div>
-      </div>
-    );
-  }
-
-  if (kind === 'enter') {
-    return (
-      <div className="relative h-44 overflow-hidden rounded-[24px] border border-slate-200 bg-[linear-gradient(180deg,#ffffff_0%,#f5f7fb_100%)]">
-        {[0, 1, 2].map((n) => (
-          <div
-            key={n}
-            className="absolute left-1/2 h-10 w-40 -translate-x-1/2 rounded-2xl bg-slate-900/90 shadow-[0_20px_40px_rgba(15,23,42,0.12)]"
-            style={{ top: `${40 + n * 28}px`, animation: `briefEnterUp 2.4s ease-out ${n * 0.18}s infinite` }}
-          />
-        ))}
-        <div className="absolute inset-x-0 bottom-5 text-center text-xs font-medium uppercase tracking-[0.24em] text-slate-600">Sequential Entrance</div>
-      </div>
-    );
-  }
-
-  if (kind === 'pop') {
-    return (
-      <div className="relative h-44 overflow-hidden rounded-[24px] border border-rose-100 bg-[linear-gradient(180deg,#fff7f7_0%,#ffe9e9_100%)]">
-        <div className="absolute left-6 top-6 rounded-full bg-rose-500 px-4 py-2 text-xs font-semibold text-white shadow-[0_18px_36px_rgba(244,63,94,0.28)]" style={{ animation: 'briefPopIn 2.2s ease-out infinite' }}>CTA</div>
-        <div className="absolute inset-x-6 bottom-6 rounded-[24px] bg-white/85 p-5 shadow-[0_20px_40px_rgba(244,63,94,0.12)] backdrop-blur">
-          <div className="text-xs uppercase tracking-[0.22em] text-rose-400">Focus</div>
-          <div className="mt-2 text-3xl font-black tracking-[-0.04em] text-slate-900" style={{ animation: 'briefPulseScale 2.2s ease-in-out infinite' }}>¥299</div>
-        </div>
-      </div>
-    );
-  }
-
-  if (kind === 'shimmer') {
-    return (
-      <div className="relative h-44 overflow-hidden rounded-[24px] border border-violet-100 bg-[linear-gradient(180deg,#faf5ff_0%,#f4edff_100%)]">
-        <div className="absolute inset-x-6 top-10 h-12 rounded-2xl bg-violet-200/65" />
-        <div className="absolute inset-x-6 top-10 h-12 -translate-x-full bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.88),transparent)]" style={{ animation: 'briefShimmer 2.4s linear infinite' }} />
-        <div className="absolute inset-x-10 bottom-10 h-3 rounded-full bg-violet-200/70" />
-        <div className="absolute inset-x-0 bottom-5 text-center text-xs font-medium uppercase tracking-[0.24em] text-violet-700/70">Highlight Sweep</div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="relative h-44 overflow-hidden rounded-[24px] border border-slate-200 bg-[linear-gradient(180deg,#ffffff_0%,#f8fafc_100%)]">
-      <div className="absolute left-1/2 top-14 h-16 w-16 -translate-x-1/2 rounded-2xl bg-slate-900/90 shadow-[0_20px_40px_rgba(15,23,42,0.14)]" style={{ animation: 'briefPulseScale 2.6s ease-in-out infinite' }} />
-      <div className="absolute inset-x-0 bottom-5 text-center text-xs font-medium uppercase tracking-[0.24em] text-slate-600">Generic Motion</div>
-    </div>
-  );
-}
-
 function buildTypographyDirections(brief: Brief | null): TypographyDirection[] {
   if (!brief?.typography) return [];
 
@@ -1267,9 +1185,12 @@ export default function Home() {
                         ? strategyVisuals.motion.generated.map((item: any) => `${item?.name}：${item?.purpose || item?.scene || ''}`).join('；')
                         : (Array.isArray(brief.strategy.motion) ? brief.strategy.motion.join('；') : '')}
                     </div>
+                    <div className="mt-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-4 text-sm text-slate-500">
+                      当前仅展示结构化动效策略与前端演示预览，不会输出真实视频 / GIF / Lottie 动效文件。
+                    </div>
                     {strategyVisuals?.motion?.prompt ? (
                       <div className="mt-6 rounded-2xl bg-slate-50 p-4 border border-slate-200">
-                        <div className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Motion Prompt</div>
+                        <div className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Motion Strategy Prompt</div>
                         <div className="mt-2 text-sm text-slate-700">{strategyVisuals.motion.prompt}</div>
                       </div>
                     ) : null}
@@ -1531,7 +1452,7 @@ export default function Home() {
                     </div>
 
                     <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-5 md:p-6">
-                      <div className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Motion Notes</div>
+                      <div className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Motion Strategy Notes</div>
                       <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                         {(strategyVisuals?.motion?.generated || []).map((item: any, idx: number) => {
                           const layers = Array.isArray(item?.layers) ? item.layers.join(' · ') : '';
@@ -1549,58 +1470,6 @@ export default function Home() {
                     </div>
                   </div>
                 </div>
-              </div>
-            </div>
-          </div>
-        </section>
-      ) : null}
-
-      {brief?.strategy?.motion?.length ? (
-        <section id="motion" className="py-20 relative">
-          <div className="container">
-            <div className="mb-10">
-              <h3 className="text-4xl md:text-5xl font-bold text-slate-900 mb-4">Motion</h3>
-              <p className="text-lg text-slate-600 max-w-3xl">这里展示当前报告里的动效建议内容。它们来自 brief 的策略分析，用于说明页面/海报适合采用什么样的动态表达，不等于已经生成了可播放动画。</p>
-            </div>
-
-            <div className="rounded-[32px] border border-slate-200 bg-white p-8 shadow-sm">
-              <div className="flex items-start justify-between gap-4 flex-wrap">
-                <div>
-                  <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Motion Recommendations</div>
-                  <div className="mt-2 text-lg font-semibold text-slate-900">当前 run 的动效策略建议</div>
-                </div>
-                <div className="rounded-full bg-slate-100 px-3 py-1 text-[11px] text-slate-500">{brief.strategy.motion.length} items</div>
-              </div>
-
-              <style>{`
-                @keyframes briefGlowPulse { 0%,100% { transform: translateX(-50%) scale(0.92); opacity: .82; } 50% { transform: translateX(-50%) scale(1.06); opacity: 1; } }
-                @keyframes briefHaloExpand { 0% { transform: translateX(-50%) scale(.7); opacity: .0; } 20% { opacity: .45; } 100% { transform: translateX(-50%) scale(1.85); opacity: 0; } }
-                @keyframes briefFloatY { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
-                @keyframes briefEnterUp { 0%,15% { opacity: 0; transform: translateX(-50%) translateY(18px); } 30%,80% { opacity: 1; transform: translateX(-50%) translateY(0); } 100% { opacity: 0; transform: translateX(-50%) translateY(-8px); } }
-                @keyframes briefPopIn { 0%,100% { transform: scale(.92); } 22% { transform: scale(1.08); } 36% { transform: scale(1); } }
-                @keyframes briefPulseScale { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
-                @keyframes briefShimmer { 0% { transform: translateX(-120%); } 100% { transform: translateX(220%); } }
-              `}</style>
-
-              <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-                {brief.strategy.motion.map((item, idx) => (
-                  <div key={`brief-motion-${idx}`} className="group rounded-[28px] border border-slate-200 bg-slate-50/80 p-5 transition hover:-translate-y-0.5 hover:border-slate-300 hover:bg-white hover:shadow-lg">
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-900 text-sm font-semibold text-white shadow-sm">
-                        {idx + 1}
-                      </div>
-                      <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Motion Preview</div>
-                    </div>
-                    <div className="mt-4">
-                      {renderBriefMotionPreview(item, idx)}
-                    </div>
-                    <p className="mt-4 text-base leading-7 text-slate-800">{item}</p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-6 rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 p-4 text-sm leading-6 text-slate-500">
-                提示：这里的预览是根据动效建议文本自动映射的可视化 demo，用来帮助快速理解节奏和方向，不代表最终交付动画稿。
               </div>
             </div>
           </div>
@@ -1727,22 +1596,6 @@ export default function Home() {
                   </div>
                 </div>
 
-                {cssVariables.length ? (
-                  <div className="mt-10 rounded-[32px] border border-slate-200 bg-white p-7 shadow-sm">
-                    <div className="flex items-start justify-between gap-4 flex-wrap">
-                      <div>
-                        <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">CSS Variables</div>
-                        <div className="mt-2 text-lg font-semibold text-slate-900">工程化输出 Token</div>
-                      </div>
-                      <div className="rounded-full bg-slate-100 px-3 py-1 text-[11px] text-slate-500">{cssVariables.length} tokens</div>
-                    </div>
-                    <div className="mt-5 grid gap-3">
-                      {cssVariables.slice(0, 16).map(([key, value]) => (
-                        <div key={key} className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-4"><div className="min-w-0"><div className="truncate font-mono text-xs text-slate-700">{key}</div><div className="mt-1 truncate text-xs text-slate-500">Material theme token</div></div><div className="flex items-center gap-3 shrink-0"><span className="h-9 w-9 rounded-2xl border border-white shadow-sm" style={{ backgroundColor: value || '#e2e8f0' }} /><span className="font-mono text-xs text-slate-600">{value}</span></div></div>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
               </>
             );
           })()}
