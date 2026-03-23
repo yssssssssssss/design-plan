@@ -10,6 +10,7 @@
     "bootstrap": "node scripts/bootstrap.mjs",
     "check": "node scripts/check.mjs",
     "start": "node scripts/start.mjs",
+    "start-cdp-chrome": "bash scripts/start-cdp-chrome.sh",
     "run-pipeline": "node scripts/run-pipeline.mjs",
     "scrape": "node scripts/run.mjs"
   },

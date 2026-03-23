@@ -217,6 +217,14 @@ agent-browser --help
 
 如果你走 CDP 模式，则需要本机已有启用远程调试端口的浏览器。
 
+项目已提供一键脚本：
+
+```bash
+pnpm run start-cdp-chrome
+```
+
+它会启动一个带独立 profile 的 Chrome/Chromium，方便你先手动登录再执行 `--driver cdp`。
+
 ---
 
 ## 常用运行方式

@@ -92,6 +92,26 @@ pnpm run run-pipeline -- "618 海报"
 node scripts/migrate-history.mjs
 ```
 
+### 推荐：先手动登录，再用 CDP 跑抓取
+
+如果你需要尽量减少 login wall，推荐先启动一个专用 Chrome：
+
+```bash
+pnpm run start-cdp-chrome
+```
+
+它会启动带 `--remote-debugging-port=9222` 的 Chrome/Chromium，并使用独立 profile。
+
+然后：
+
+1. 在这个 Chrome 窗口里手动登录目标站点
+2. 保持窗口不要关闭
+3. 回到项目目录执行：
+
+```bash
+pnpm run run-pipeline -- "618 海报" --driver cdp --cdp http://127.0.0.1:9222
+```
+
 ---
 
 ## 4. 启动 Web 查看
