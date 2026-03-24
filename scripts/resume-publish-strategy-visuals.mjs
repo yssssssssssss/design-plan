@@ -67,6 +67,36 @@ function buildMotionAccent(query = '', title = '') {
   if (/情人/.test(text)) return '#D14B7A';
   return '#4666A8';
 }
+function inferMotionDemandProfile(query = '', brief = {}) {
+  const text = [query, brief?.title || '', brief?.philosophy || '', brief?.strategy?.scenarioFocus || '', brief?.strategy?.copyTone || ''].join(' ');
+  const needs = [];
+  if (/618|双11|大促|促销|转化|利益点|cta|抢购/i.test(text)) needs.push('强化转化信息捕捉');
+  if (/情人|浪漫|礼赠|告白/i.test(text)) needs.push('强化情绪氛围表达');
+  if (/中秋|团圆|月|桂花/i.test(text)) needs.push('强化节日意象氛围');
+  if (/年轻|活力|潮流|快节奏/i.test(text)) needs.push('强化节奏感与视觉记忆点');
+  if (!needs.length) needs.push('强化主题识别与信息传达');
+  return needs;
+}
+function buildMotionIntent(query = '', brief = {}) {
+  const needs = inferMotionDemandProfile(query, brief);
+  return {
+    userDemand: needs.join('、'),
+    summary: `用户当前更关注：${needs.join('、')}。`,
+    expressionGoals: ['让用户先感知主题氛围', '再按优先级读取利益点与行动信息', '保证动态存在但不破坏可读性'],
+    constraints: ['首屏信息必须可读', '动效节奏不能压过主标题与利益点', '默认输出为网页可播放的轻量动效预览'],
+  };
+}
+function buildMotionSolution(query = '', brief = {}, generated = []) {
+  const needs = inferMotionDemandProfile(query, brief);
+  return {
+    recommendedApproach: needs.includes('强化转化信息捕捉')
+      ? '先做主题氛围建立，再用 CTA / 价格利益点做二段强调。'
+      : '先用氛围型主视觉建立情绪，再用低频辅助动效维持节奏。',
+    summary: `针对“${needs.join('、')}”，当前采用“氛围建立 + 重点强化”的组合式动效方案。`,
+    principles: ['主视觉先建立情绪锚点', '次级元素用低频循环增强记忆', 'CTA/利益点在阅读顺序上后置强调'],
+    scenePlan: generated.map((item) => ({ name: item.name, type: item.type, scene: item.scene, why: item.purpose })),
+  };
+}
 function inferMotionType(text = '') {
   const value = String(text || '').toLowerCase();
   if (/灯笼|摆动|轻摆/.test(text)) return 'lantern-swing';
@@ -90,6 +120,7 @@ function buildGeneratedMotionItem(text = '', query = '', title = '', index = 0) 
       easing: 'easeOutBack',
       purpose: '把节庆氛围顺畅过渡到转化动作，确保用户先感知主题，再捕捉利益点。',
       config: { badgeText: buildMotionBadgeText(query, title), ctaText: buildMotionCtaText(query, title), accent: buildMotionAccent(query, title) },
+      compiled: { status: 'compiled', renderer: 'design-plan-css-motion-v1', output: 'browser-preview', componentType: type, loop: true },
     };
   }
   return {
@@ -102,6 +133,7 @@ function buildGeneratedMotionItem(text = '', query = '', title = '', index = 0) 
     easing: 'easeInOutCubic',
     purpose: '在不破坏可读性的前提下，用动态节奏强化主题识别与信息传达。',
     config: { query, title },
+    compiled: { status: 'compiled', renderer: 'design-plan-css-motion-v1', output: 'browser-preview', componentType: type, loop: true },
   };
 }
 
@@ -177,6 +209,9 @@ function buildStrategyVisuals({ runId, meta, brief, moduleSearches = {} }) {
   const materialWebList = buildModuleWebList({ runId, moduleId: 'material', query: materialQuery, note: materialNote, scrape: moduleSearches?.material, siteLabels });
   const shapePreview = pickRepresentativeShots(shapeWebList, 3);
   const materialPreview = pickRepresentativeShots(materialWebList, 3);
+  const generatedMotion = motionTexts.map((text, index) => buildGeneratedMotionItem(text, meta?.query, brief?.title, index));
+  const motionIntent = buildMotionIntent(meta?.query, brief);
+  const motionSolution = buildMotionSolution(meta?.query, brief, generatedMotion);
   return {
     runId,
     updatedAt: meta?.createdAt || new Date().toISOString(),
@@ -202,7 +237,15 @@ function buildStrategyVisuals({ runId, meta, brief, moduleSearches = {} }) {
     },
     motion: {
       prompt: `基于用户需求“${meta?.query || brief?.title || runId}”与当前 brief 动效策略，生成一组更贴近当前 run 的结构化动效方案。`,
-      generated: motionTexts.map((text, index) => buildGeneratedMotionItem(text, meta?.query, brief?.title, index)),
+      intent: motionIntent,
+      solution: motionSolution,
+      compiled: {
+        status: 'compiled',
+        engine: 'design-plan-css-motion-v1',
+        generatedAt: new Date().toISOString(),
+        scenes: generatedMotion,
+      },
+      generated: generatedMotion,
     },
   };
 }

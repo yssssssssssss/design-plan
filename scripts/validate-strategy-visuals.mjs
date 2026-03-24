@@ -150,7 +150,13 @@ const strategyVisuals = {
     note: brief?.strategy?.materialLight || '独立验证质感材质光影取材链路。',
     webList: buildModuleWebList({ runId, moduleId: 'material', query: materialQuery, note: brief?.strategy?.materialLight || '', scrape: moduleSearches.material, siteLabels }),
   },
-  motion: { prompt: 'validation-only', generated: [] },
+  motion: {
+    prompt: 'validation-only',
+    intent: { userDemand: '', summary: '', expressionGoals: [], constraints: [] },
+    solution: { recommendedApproach: '', summary: '', principles: [], scenePlan: [] },
+    compiled: { status: 'compiled', engine: 'design-plan-css-motion-v1', generatedAt: new Date().toISOString(), scenes: [] },
+    generated: [],
+  },
 };
 writeJson(path.join(historyDir, 'strategy-visuals.validation.json'), strategyVisuals);
 console.log(`\n[validate-strategy-visuals] wrote ${path.join(historyDir, 'strategy-visuals.validation.json')}`);

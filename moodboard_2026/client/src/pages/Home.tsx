@@ -111,6 +111,46 @@ type StrategyVisuals = {
   materialLight?: StrategyVisualsSite & { dribbble?: StrategyVisualsSite; webList?: StrategyVisualsSite[] };
   motion?: {
     prompt?: string;
+    intent?: {
+      userDemand?: string;
+      summary?: string;
+      expressionGoals?: string[];
+      constraints?: string[];
+    };
+    solution?: {
+      recommendedApproach?: string;
+      summary?: string;
+      principles?: string[];
+      scenePlan?: Array<{
+        name?: string;
+        type?: string;
+        scene?: string;
+        why?: string;
+      }>;
+    };
+    compiled?: {
+      status?: string;
+      engine?: string;
+      generatedAt?: string;
+      scenes?: Array<{
+        name: string;
+        scene: string;
+        layers: string[];
+        timeline: string;
+        durationMs: number;
+        easing: string;
+        purpose: string;
+        type?: string;
+        config?: Record<string, any>;
+        compiled?: {
+          status?: string;
+          renderer?: string;
+          output?: string;
+          componentType?: string;
+          loop?: boolean;
+        };
+      }>;
+    };
     generated?: Array<{
       name: string;
       scene: string;
@@ -119,6 +159,15 @@ type StrategyVisuals = {
       durationMs: number;
       easing: string;
       purpose: string;
+      type?: string;
+      config?: Record<string, any>;
+      compiled?: {
+        status?: string;
+        renderer?: string;
+        output?: string;
+        componentType?: string;
+        loop?: boolean;
+      };
     }>;
   };
 };
@@ -1188,43 +1237,91 @@ export default function Home() {
             <div className="mb-10">
               <h3 className="text-4xl md:text-5xl font-bold text-slate-900 mb-4">Motion Strategy</h3>
               <p className="text-lg text-slate-600 max-w-4xl">
-                当前动效板块已独立。它展示的是结构化动效策略与前端演示预览，不是最终视频、GIF 或 Lottie 文件。
+                当前动效板块按“诉求分析 → 方案选择 → 编译结果 → 页面呈现”的四步组织，并直接展示已编译的网页动效结果。
               </p>
             </div>
-            <div className="space-y-10">
+            {(() => {
+              const motionScenes = (strategyVisuals?.motion?.compiled?.scenes?.length
+                ? strategyVisuals.motion.compiled.scenes
+                : (strategyVisuals?.motion?.generated || [])) as Array<any>;
+              const motionSteps = [
+                {
+                  step: '01',
+                  title: '分析用户诉求',
+                  body: strategyVisuals?.motion?.intent?.summary || strategyVisuals?.motion?.intent?.userDemand || '从 brief 与 query 中提取动效表达诉求。',
+                },
+                {
+                  step: '02',
+                  title: '制定动效方案',
+                  body: strategyVisuals?.motion?.solution?.summary || strategyVisuals?.motion?.solution?.recommendedApproach || '根据诉求选择最合适的动效表达方案。',
+                },
+                {
+                  step: '03',
+                  title: '编译动效结果',
+                  body: motionScenes.length
+                    ? `已编译 ${motionScenes.length} 个网页动效场景，渲染引擎：${strategyVisuals?.motion?.compiled?.engine || 'design-plan-css-motion-v1'}。`
+                    : '当前无可编译的动效场景。',
+                },
+                {
+                  step: '04',
+                  title: '页面呈现',
+                  body: '下方预览区直接呈现已编译结果，并保留场景、时间线与用途说明。',
+                },
+              ];
+              return (
+                <div className="space-y-10">
+                  <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+                    {motionSteps.map((item) => (
+                      <div key={item.step} className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm">
+                        <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">{item.step}</div>
+                        <div className="mt-3 text-lg font-semibold text-slate-900">{item.title}</div>
+                        <div className="mt-3 text-sm leading-7 text-slate-600">{item.body}</div>
+                      </div>
+                    ))}
+                  </div>
               <div className="rounded-[32px] border border-slate-200 bg-white p-8 md:p-10 shadow-sm">
                 <div className="grid lg:grid-cols-[1fr_1.45fr] gap-8 items-start">
-                  <div>
-                    <div className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-500">动效交互动态</div>
-                    <div className="mt-4 text-base leading-8 text-slate-700 whitespace-pre-wrap">
-                      {Array.isArray(strategyVisuals?.motion?.generated) && strategyVisuals.motion.generated.length > 0
-                        ? strategyVisuals.motion.generated.map((item: any) => `${item?.name}：${item?.purpose || item?.scene || ''}`).join('；')
-                        : (Array.isArray(brief?.strategy?.motion) ? brief.strategy.motion.join('；') : '')}
+                  <div className="space-y-6">
+                    <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-5 md:p-6">
+                      <div className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">用户诉求</div>
+                      <div className="mt-3 text-base leading-8 text-slate-700">{strategyVisuals?.motion?.intent?.userDemand || '未提取到明确诉求'}</div>
+                      {!!strategyVisuals?.motion?.intent?.expressionGoals?.length && (
+                        <div className="mt-4 flex flex-wrap gap-2">
+                          {strategyVisuals.motion.intent.expressionGoals.map((goal) => (
+                            <span key={goal} className="rounded-full bg-white px-3 py-1 text-xs text-slate-600 border border-slate-200">{goal}</span>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                    <div className="mt-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-4 text-sm text-slate-500">
-                      当前仅展示结构化动效策略与前端演示预览，不会输出真实视频 / GIF / Lottie 动效文件。
+
+                    <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-5 md:p-6">
+                      <div className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">动效方案</div>
+                      <div className="mt-3 text-base leading-8 text-slate-700">{strategyVisuals?.motion?.solution?.recommendedApproach || '未生成推荐方案。'}</div>
+                      {!!strategyVisuals?.motion?.solution?.principles?.length && (
+                        <div className="mt-4 space-y-2">
+                          {strategyVisuals.motion.solution.principles.map((item) => (
+                            <div key={item} className="text-sm text-slate-600">• {item}</div>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                    {strategyVisuals?.motion?.prompt ? (
-                      <div className="mt-6 rounded-2xl bg-slate-50 p-4 border border-slate-200">
-                        <div className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Motion Strategy Prompt</div>
-                        <div className="mt-2 text-sm text-slate-700">{strategyVisuals.motion.prompt}</div>
+
+                    <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-5 md:p-6">
+                      <div className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">编译结果</div>
+                      <div className="mt-3 text-base leading-8 text-slate-700">
+                        {motionScenes.length
+                          ? `已编译 ${motionScenes.length} 个真实网页动效场景，可直接在当前页面播放预览。`
+                          : '当前还没有可播放的编译场景。'}
                       </div>
-                    ) : null}
-                    <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
-                      <div className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">当前生成逻辑与能力</div>
-                      <div className="mt-3 space-y-2 text-sm leading-7 text-slate-700">
-                        <div>1. 从 <code className="font-mono">brief.strategy.motion</code> 读取动效建议文本。</div>
-                        <div>2. 构建阶段按关键词映射为固定动效类型，例如 <code className="font-mono">lantern-swing</code>、<code className="font-mono">moon-halo</code>、<code className="font-mono">orb-float</code>、<code className="font-mono">cta-emphasis</code>。</div>
-                        <div>3. 输出结构化字段：<code className="font-mono">type / scene / layers / timeline / purpose / config</code>。</div>
-                        <div>4. 前端基于这些结构化字段，用 DOM + CSS 动画渲染概念型 demo。</div>
-                        <div>5. 当前不会生成真实视频、GIF、Lottie、AE 工程或可下载动画资产。</div>
+                      <div className="mt-3 text-sm text-slate-500">
+                        引擎：{strategyVisuals?.motion?.compiled?.engine || 'design-plan-css-motion-v1'} · 状态：{strategyVisuals?.motion?.compiled?.status || 'compiled'}
                       </div>
                     </div>
                   </div>
 
                   <div className="space-y-6">
                     <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
-                      {(strategyVisuals?.motion?.generated || []).map((item: any, idx: number) => {
+                      {motionScenes.map((item: any, idx: number) => {
                         const motionTheme = inferMotionTheme(brief, meta, strategyVisuals);
                         const themePresets: Record<MotionTheme, { gradients: string[]; cardBg: string; subText: string }> = {
                           midautumn: {
@@ -1480,7 +1577,7 @@ export default function Home() {
                     <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-5 md:p-6">
                       <div className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Motion Strategy Notes</div>
                       <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                        {(strategyVisuals?.motion?.generated || []).map((item: any, idx: number) => {
+                        {motionScenes.map((item: any, idx: number) => {
                           const layers = Array.isArray(item?.layers) ? item.layers.join(' · ') : '';
                           return (
                             <div key={`motion-note-${idx}`} className="rounded-2xl border border-slate-200 bg-white p-4">
@@ -1497,7 +1594,9 @@ export default function Home() {
                   </div>
                 </div>
               </div>
-            </div>
+                </div>
+              );
+            })()}
           </div>
         </section>
       ) : null}
