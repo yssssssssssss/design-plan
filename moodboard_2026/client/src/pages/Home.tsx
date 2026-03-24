@@ -1108,59 +1108,61 @@ export default function Home() {
                 const preferredSource = section.sources.find((site) => site?.status === 'ok' && site?.source) || section.sources.find((site) => site?.source);
                 return (
                 <div key={section.id} className="rounded-[32px] border border-slate-200 bg-white p-8 md:p-10 shadow-sm">
-                  <div className="grid lg:grid-cols-[1.1fr_1.4fr] gap-8 items-start">
-                    <div>
-                      <div className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-500">{section.title}</div>
-                      <div className="mt-4 text-base leading-8 text-slate-700 whitespace-pre-wrap">{section.body}</div>
-                      {preferredSource?.query ? (
-                        <div className="mt-6 rounded-2xl bg-slate-50 p-4 border border-slate-200">
-                          <div className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Search Query</div>
-                          <div className="mt-2 text-sm text-slate-700">{preferredSource.query}</div>
-                          {preferredSource?.source ? <div className="mt-2 text-xs text-slate-500">Representative Source: {preferredSource.source}</div> : null}
-                        </div>
-                      ) : null}
+                  <div className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-500">{section.title}</div>
+                  <div className="mt-4 text-base leading-8 text-slate-700 whitespace-pre-wrap">{section.body}</div>
+                  {preferredSource?.query ? (
+                    <div className="mt-6 rounded-2xl bg-slate-50 p-4 border border-slate-200">
+                      <div className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Search Query</div>
+                      <div className="mt-2 text-sm text-slate-700">{preferredSource.query}</div>
+                      {preferredSource?.source ? <div className="mt-2 text-xs text-slate-500">Representative Source: {preferredSource.source}</div> : null}
                     </div>
+                  ) : null}
 
-                    <div className="space-y-8">
-                      {section.sources.filter((site) => site?.source).map((site) => (
-                        <div key={`${section.id}-${site.source}`} className="rounded-3xl border border-slate-200 bg-slate-50/70 p-4 md:p-5">
+                  <div className="mt-8 space-y-6">
+                    {section.sources.filter((site) => site?.source).map((site) => (
+                      <div key={`${section.id}-${site.source}`} className="overflow-hidden rounded-[28px] border border-slate-200 bg-slate-50/55">
+                        <div className="border-b border-slate-200 bg-white px-6 py-5">
                           <div className="flex items-start justify-between gap-4 flex-wrap">
-                            <div>
-                              <div className="text-sm font-semibold text-slate-900">{site.source}</div>
-                              {site.query ? <div className="mt-1 text-xs text-slate-500">Query: {site.query}</div> : null}
+                            <div className="min-w-0">
+                              <div className="text-2xl font-bold tracking-tight text-slate-900">{site.source}</div>
+                              {site.pageUrl ? (
+                                <div className="mt-3 break-all text-sm text-slate-500">
+                                  <a href={site.pageUrl} target="_blank" rel="noreferrer" className="underline decoration-dotted underline-offset-2">
+                                    {site.pageUrl}
+                                  </a>
+                                </div>
+                              ) : null}
                             </div>
                             <div className="text-xs text-slate-500 text-right">
-                              <div>截取屏序：{(site.screenIndexes || [1, 3, 5]).join(' / ') || '—'}</div>
+                              {site.query ? <div>Query: {site.query}</div> : null}
+                              <div className="mt-1">截取屏序：{(site.screenIndexes || [1, 3, 5]).join(' / ') || '—'}</div>
                               {site.status && site.status !== 'ok' ? <div className="mt-1 text-amber-600">{site.status}{site.reason ? ` · ${site.reason}` : ''}</div> : null}
                             </div>
                           </div>
+                        </div>
 
-                          {site.pageUrl ? (
-                            <div className="mt-3 text-xs text-slate-500 break-all">Search Page: <a href={site.pageUrl} target="_blank" rel="noreferrer" className="underline decoration-dotted underline-offset-2">{site.pageUrl}</a></div>
-                          ) : null}
-
+                        <div className="px-6 py-5">
                           {site.shots?.length && site.status !== 'skipped' ? (
-                            <div className="mt-4 grid gap-4 md:grid-cols-3">
-                            {site.shots.map((src, idx) => (
-                              <button
-                                key={src}
-                                type="button"
-                                className="group text-left"
-                                onClick={() => {
-                                  setLightboxSrc(src);
-                                  setLightboxTitle(`${section.title} · ${site.source} · 第${(site.screenIndexes || [1,3,5])[idx] || idx + 1}屏`);
-                                  setLightboxOpen(true);
-                                }}
-                              >
-                                <div className="aspect-[16/10] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                                  <img src={src} alt={`${section.title}-${site.source}-${idx + 1}`} className="w-full h-full object-contain bg-white transition-transform duration-500 group-hover:scale-[1.02]" loading="lazy" />
-                                </div>
-                                <div className="mt-2 text-xs text-slate-500">{site.source} · 第{(site.screenIndexes || [1,3,5])[idx] || idx + 1}屏</div>
-                              </button>
-                            ))}
+                            <div className="grid gap-4 xl:grid-cols-3">
+                              {site.shots.map((src, idx) => (
+                                <button
+                                  key={src}
+                                  type="button"
+                                  className="group text-left"
+                                  onClick={() => {
+                                    setLightboxSrc(src);
+                                    setLightboxTitle(`${section.title} · ${site.source} · 第${(site.screenIndexes || [1,3,5])[idx] || idx + 1}屏`);
+                                    setLightboxOpen(true);
+                                  }}
+                                >
+                                  <div className="aspect-[16/10] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                                    <img src={src} alt={`${section.title}-${site.source}-${idx + 1}`} className="w-full h-full object-contain bg-white transition-transform duration-500 group-hover:scale-[1.02]" loading="lazy" />
+                                  </div>
+                                </button>
+                              ))}
                             </div>
                           ) : (
-                            <div className="mt-4 rounded-2xl border border-dashed border-slate-200 bg-white/70 px-4 py-5 text-sm text-slate-500">
+                            <div className="rounded-2xl border border-dashed border-slate-200 bg-white/70 px-4 py-5 text-sm text-slate-500">
                               {site.status === 'skipped' ? '该来源本次被验证 / 验证码 / 登录流程拦截，保留检索页链接但不作为有效参考截图。' : '该来源本次未抓到可展示截图。'}
                             </div>
                           )}
@@ -1169,13 +1171,27 @@ export default function Home() {
                             <div className="mt-4 text-xs text-slate-500">{site.note}</div>
                           ) : null}
                         </div>
-                      ))}
-                    </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
                 );
               })}
+            </div>
+          </div>
+        </section>
+      ) : null}
 
+      {(Array.isArray(strategyVisuals?.motion?.generated) && strategyVisuals.motion.generated.length > 0) || brief?.strategy?.motion?.length ? (
+        <section id="motion-strategy" className="py-20 relative">
+          <div className="container">
+            <div className="mb-10">
+              <h3 className="text-4xl md:text-5xl font-bold text-slate-900 mb-4">Motion Strategy</h3>
+              <p className="text-lg text-slate-600 max-w-4xl">
+                当前动效板块已独立。它展示的是结构化动效策略与前端演示预览，不是最终视频、GIF 或 Lottie 文件。
+              </p>
+            </div>
+            <div className="space-y-10">
               <div className="rounded-[32px] border border-slate-200 bg-white p-8 md:p-10 shadow-sm">
                 <div className="grid lg:grid-cols-[1fr_1.45fr] gap-8 items-start">
                   <div>
@@ -1183,7 +1199,7 @@ export default function Home() {
                     <div className="mt-4 text-base leading-8 text-slate-700 whitespace-pre-wrap">
                       {Array.isArray(strategyVisuals?.motion?.generated) && strategyVisuals.motion.generated.length > 0
                         ? strategyVisuals.motion.generated.map((item: any) => `${item?.name}：${item?.purpose || item?.scene || ''}`).join('；')
-                        : (Array.isArray(brief.strategy.motion) ? brief.strategy.motion.join('；') : '')}
+                        : (Array.isArray(brief?.strategy?.motion) ? brief.strategy.motion.join('；') : '')}
                     </div>
                     <div className="mt-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-4 text-sm text-slate-500">
                       当前仅展示结构化动效策略与前端演示预览，不会输出真实视频 / GIF / Lottie 动效文件。
@@ -1194,6 +1210,16 @@ export default function Home() {
                         <div className="mt-2 text-sm text-slate-700">{strategyVisuals.motion.prompt}</div>
                       </div>
                     ) : null}
+                    <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                      <div className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">当前生成逻辑与能力</div>
+                      <div className="mt-3 space-y-2 text-sm leading-7 text-slate-700">
+                        <div>1. 从 <code className="font-mono">brief.strategy.motion</code> 读取动效建议文本。</div>
+                        <div>2. 构建阶段按关键词映射为固定动效类型，例如 <code className="font-mono">lantern-swing</code>、<code className="font-mono">moon-halo</code>、<code className="font-mono">orb-float</code>、<code className="font-mono">cta-emphasis</code>。</div>
+                        <div>3. 输出结构化字段：<code className="font-mono">type / scene / layers / timeline / purpose / config</code>。</div>
+                        <div>4. 前端基于这些结构化字段，用 DOM + CSS 动画渲染概念型 demo。</div>
+                        <div>5. 当前不会生成真实视频、GIF、Lottie、AE 工程或可下载动画资产。</div>
+                      </div>
+                    </div>
                   </div>
 
                   <div className="space-y-6">
