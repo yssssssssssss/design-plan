@@ -11,6 +11,7 @@ import { ensureDir, readCsv, writeJson } from "./lib/design-plan-utils.mjs";
 import { updateHistoryIndex } from "./lib/history-index.mjs";
 import { exportThemeTokensForRun } from "./lib/theme-token-export.mjs";
 import { loadAnalysisModelConfig } from "./lib/brief-model.mjs";
+import { buildMotionGenerationContext, buildMotionIntent, buildMotionScenes, buildMotionSolution } from "./lib/motion-strategy.mjs";
 import { getImageApiConfig, getRuntimeConfig } from "./lib/runtime-config.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -113,83 +114,6 @@ function makePreflightBrief(context, preflight) {
   };
 }
 
-function buildMotionBadgeText(query = "", title = "") {
-  const text = `${query} ${title}`;
-  if (/双11|11\.11/.test(text)) return "双11加码";
-  if (/618/.test(text)) return "618限时";
-  if (/开工/.test(text)) return "开工福利";
-  if (/情人/.test(text)) return "限定礼遇";
-  if (/中秋/.test(text)) return "中秋礼遇";
-  return "限时优惠";
-}
-
-function buildMotionCtaText(query = "", title = "") {
-  const text = `${query} ${title}`;
-  if (/双11|618|大促|购物节/.test(text)) return "立即抢购";
-  if (/海报|设计|灵感/.test(text)) return "查看方案";
-  return "立即查看";
-}
-
-function buildMotionAccent(query = "", title = "") {
-  const text = `${query} ${title}`;
-  if (/双11|11\.11|大促|购物节/.test(text)) return "#D92D20";
-  if (/618/.test(text)) return "#C62828";
-  if (/中秋/.test(text)) return "#C84A3A";
-  if (/情人/.test(text)) return "#D14B7A";
-  return "#4666A8";
-}
-
-function inferMotionDemandProfile(query = "", brief = {}) {
-  const text = [query, brief?.title || "", brief?.philosophy || "", brief?.strategy?.scenarioFocus || "", brief?.strategy?.copyTone || ""].join(" ");
-  const needs = [];
-  if (/618|双11|大促|促销|转化|利益点|cta|抢购/i.test(text)) needs.push("强化转化信息捕捉");
-  if (/情人|浪漫|礼赠|告白/i.test(text)) needs.push("强化情绪氛围表达");
-  if (/中秋|团圆|月|桂花/i.test(text)) needs.push("强化节日意象氛围");
-  if (/年轻|活力|潮流|快节奏/i.test(text)) needs.push("强化节奏感与视觉记忆点");
-  if (!needs.length) needs.push("强化主题识别与信息传达");
-  return needs;
-}
-
-function buildMotionIntent(query = "", brief = {}) {
-  const needs = inferMotionDemandProfile(query, brief);
-  return {
-    userDemand: needs.join("、"),
-    summary: `用户当前更关注：${needs.join("、")}。`,
-    expressionGoals: [
-      "让用户先感知主题氛围",
-      "再按优先级读取利益点与行动信息",
-      "保证动态存在但不破坏可读性",
-    ],
-    constraints: [
-      "首屏信息必须可读",
-      "动效节奏不能压过主标题与利益点",
-      "默认输出为网页可播放的轻量动效预览",
-    ],
-  };
-}
-
-function buildMotionSolution(query = "", brief = {}, generated = []) {
-  const needs = inferMotionDemandProfile(query, brief);
-  const scenePlan = generated.map((item) => ({
-    name: item.name,
-    type: item.type,
-    scene: item.scene,
-    why: item.purpose,
-  }));
-  return {
-    recommendedApproach: needs.includes("强化转化信息捕捉")
-      ? "先做主题氛围建立，再用 CTA / 价格利益点做二段强调。"
-      : "先用氛围型主视觉建立情绪，再用低频辅助动效维持节奏。",
-    summary: `针对“${needs.join("、")}”，当前采用“氛围建立 + 重点强化”的组合式动效方案。`,
-    principles: [
-      "主视觉先建立情绪锚点",
-      "次级元素用低频循环增强记忆",
-      "CTA/利益点在阅读顺序上后置强调",
-    ],
-    scenePlan,
-  };
-}
-
 function pickRepresentativeShots(webList = [], limit = 3) {
   const okShots = webList.filter((item) => item?.status === "ok" && Array.isArray(item?.shots) && item.shots.length)
     .flatMap((item) => item.shots.map((shot, index) => ({ shot, screenIndex: item.screenIndexes?.[index] || index + 1 })));
@@ -199,75 +123,6 @@ function pickRepresentativeShots(webList = [], limit = 3) {
   return {
     shots: picked.map((item) => item.shot),
     screenIndexes: picked.map((item) => item.screenIndex),
-  };
-}
-
-function inferMotionType(text = "") {
-  const value = String(text || "").toLowerCase();
-  if (/灯笼|摆动|轻摆/.test(text)) return "lantern-swing";
-  if (/角标|弹出|弹入|红包/.test(text)) return "badge-pop";
-  if (/礼盒|开盒|开启|揭示/.test(text)) return "gift-open";
-  if (/月晕|扩散|呼吸|光感|波纹/.test(text)) return "moon-halo";
-  if (/浮动|漂移|漂浮/.test(text)) return "orb-float";
-  if (/按钮|cta|进场|渐进|渐显|强调/.test(value + text)) return "cta-emphasis";
-  return "generic-motion";
-}
-
-function buildGeneratedMotionItem(text = "", query = "", title = "", index = 0) {
-  const type = inferMotionType(text);
-  if (type === "moon-halo") {
-    return {
-      type,
-      name: "月晕呼吸扩散",
-      scene: "首屏主视觉与圆月背景区",
-      layers: ["圆月主体缓慢呼吸", "外圈月晕低频扩散", "暖金高光轻微明暗变化"],
-      timeline: "0-600ms 建立主视觉，600ms 后进入低频循环呼吸与月晕扩散",
-      durationMs: 2800,
-      easing: "easeInOutSine",
-      purpose: "把中秋核心意象直接做成可感知的氛围锚点，优先建立团圆与月夜情绪。",
-      config: { headline: title || query || "中秋主题", glowColor: "rgba(246,211,109,0.30)", moonColor: "#F6D36D", haloScale: 1.85 },
-      compiled: { status: "compiled", renderer: "design-plan-css-motion-v1", output: "browser-preview", componentType: type, loop: true },
-    };
-  }
-  if (type === "orb-float") {
-    return {
-      type,
-      name: "团圆圆形元素浮动",
-      scene: "辅助图形与赏月氛围装饰区",
-      layers: ["圆形装饰元素轻微上下浮动", "前后景圆点错位缓动", "背景云雾或光斑保持极低速漂移"],
-      timeline: "0-400ms 元素进入定位，400ms 后持续缓慢浮动循环",
-      durationMs: 3200,
-      easing: "easeInOutSine",
-      purpose: "强化圆月与团圆围合感，让版面更有呼吸感，但不抢信息层级。",
-      config: { orbitCount: 3, floatOffset: 10, accent: "#CFE6FF" },
-      compiled: { status: "compiled", renderer: "design-plan-css-motion-v1", output: "browser-preview", componentType: type, loop: true },
-    };
-  }
-  if (type === "cta-emphasis") {
-    return {
-      type,
-      name: "优惠信息与 CTA 强调进场",
-      scene: "价格利益点与行动按钮区",
-      layers: ["优惠标签快速淡入上移", "按钮轻微放大后稳定", "价格/利益点按阅读顺序依次出现"],
-      timeline: "0-220ms 利益点进场，220-480ms CTA 完成强调并稳定停留",
-      durationMs: 480,
-      easing: "easeOutBack",
-      purpose: "把节庆氛围顺畅过渡到转化动作，确保用户先感知主题，再捕捉利益点。",
-      config: { badgeText: buildMotionBadgeText(query, title), ctaText: buildMotionCtaText(query, title), accent: buildMotionAccent(query, title) },
-      compiled: { status: "compiled", renderer: "design-plan-css-motion-v1", output: "browser-preview", componentType: type, loop: true },
-    };
-  }
-  return {
-    type,
-    name: `动效提案 ${index + 1}`,
-    scene: "海报/首屏主要信息区域",
-    layers: [text || "轻量动效增强信息层级"],
-    timeline: "按阅读顺序做轻量进场与循环强调",
-    durationMs: 1200,
-    easing: "easeInOutCubic",
-    purpose: "在不破坏可读性的前提下，用动态节奏强化主题识别与信息传达。",
-    config: { query, title },
-    compiled: { status: "compiled", renderer: "design-plan-css-motion-v1", output: "browser-preview", componentType: type, loop: true },
   };
 }
 
@@ -357,7 +212,8 @@ function buildStrategyVisuals({ runId, meta, brief, moduleSearches = {} }) {
   const materialWebList = buildModuleWebList({ runId, moduleId: "material", query: materialQuery, note: materialNote, scrape: moduleSearches?.material, siteLabels });
   const shapePreview = pickRepresentativeShots(shapeWebList, 3);
   const materialPreview = pickRepresentativeShots(materialWebList, 3);
-  const generatedMotion = motionTexts.map((text, index) => buildGeneratedMotionItem(text, meta?.query, brief?.title, index));
+  const generatedMotion = buildMotionScenes(meta?.query, brief, brief?.title, motionTexts);
+  const motionContext = buildMotionGenerationContext(meta?.query, brief, brief?.title);
   const motionIntent = buildMotionIntent(meta?.query, brief);
   const motionSolution = buildMotionSolution(meta?.query, brief, generatedMotion);
   return {
@@ -385,11 +241,20 @@ function buildStrategyVisuals({ runId, meta, brief, moduleSearches = {} }) {
     },
     motion: {
       prompt: `基于用户需求“${meta?.query || brief?.title || runId}”与当前 brief 动效策略，生成一组更贴近当前 run 的结构化动效方案。`,
+      specs: motionContext?.specBundle?.applied || [],
+      projectConfig: motionContext?.specBundle?.projectConfig || {},
+      registry: motionContext?.enhancement?.registry || {},
+      enhancement: {
+        enhancersApplied: motionContext?.enhancement?.appliedEnhancers || [],
+        skillsAdapter: motionContext?.enhancement?.skillsAdapter || {},
+        reviewNotes: motionContext?.enhancement?.reviewNotes || [],
+        directives: motionContext?.enhancement?.directives || {},
+      },
       intent: motionIntent,
       solution: motionSolution,
       compiled: {
         status: "compiled",
-        engine: "design-plan-css-motion-v1",
+        engine: "design-plan-css-motion-v2",
         generatedAt: new Date().toISOString(),
         scenes: generatedMotion,
       },

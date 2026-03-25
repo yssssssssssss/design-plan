@@ -1,0 +1,29 @@
+{
+  "id": "business/ecommerce",
+  "version": 1,
+  "description": "电商促销类业务规范，优先让用户理解优惠机制并进入转化动作。",
+  "businessType": "ecommerce",
+  "scenePriority": ["hero-tension", "sequence-flow", "conversion-focus"],
+  "requirements": [
+    "首屏优先解释优惠力度与活动时点",
+    "复杂优惠机制必须通过顺序切换降低理解成本",
+    "价格与CTA必须形成最终转化收口"
+  ],
+  "signalWeights": {
+    "urgency": 1.2,
+    "conversion": 1.35,
+    "stage": 1.15,
+    "clarity": 1.15,
+    "atmosphere": 0.8
+  },
+  "layoutBias": {
+    "showPrice": true,
+    "showStages": true,
+    "ctaPlacement": "bottom-fixed",
+    "headlineDensity": "high"
+  },
+  "copyStyle": {
+    "tone": "short-direct-benefit-first",
+    "cta": "action-oriented"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "themes/midyearsale",
+  "version": 1,
+  "description": "618/年中大促主题规范，强调时效窗口、阶段节奏与成交收口。",
+  "theme": "midyearsale",
+  "scenePriority": ["hero-tension", "sequence-flow", "conversion-focus"],
+  "tokens": {
+    "accent": "#FF5A36",
+    "glow": "rgba(255,140,90,0.32)",
+    "badgeStyle": "promo-urgent",
+    "ctaStyle": "high-visibility"
+  },
+  "contentBias": {
+    "headlineFocus": "time-window-and-main-benefit",
+    "secondaryFocus": "stage-and-discount-rules",
+    "finalFocus": "price-and-cta"
+  },
+  "timingHints": {
+    "hero-tension": 1800,
+    "sequence-flow": 2400,
+    "conversion-focus": 1600
+  }
+}

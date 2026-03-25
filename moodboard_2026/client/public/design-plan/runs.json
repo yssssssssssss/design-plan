@@ -1,6 +1,266 @@
 {
-  "updatedAt": "2026-03-23T11:39:01.859Z",
+  "updatedAt": "2026-03-25T02:50:45.630Z",
   "runs": [
+    {
+      "runId": "2026-03-25_10-50-43_中秋节_motion_regenerated_fix1",
+      "query": "中秋节",
+      "title": "中秋节",
+      "createdAt": "2026-03-25T02:50:43.227Z",
+      "updatedAt": "2026-03-25T02:50:43.239Z",
+      "counts": {
+        "results": 0,
+        "skipped": 0
+      },
+      "sites": [],
+      "siteCount": 0,
+      "driver": null,
+      "analysisReady": true,
+      "skippedCount": 0,
+      "hasTypographyArt": false,
+      "typographyModelCount": 0,
+      "hasStrategyVisuals": true,
+      "cover": null
+    },
+    {
+      "runId": "2026-03-25_10-30-35_中秋节_motion_regenerated",
+      "query": "中秋节",
+      "title": "中秋节",
+      "createdAt": "2026-03-25T02:30:35.058Z",
+      "updatedAt": "2026-03-25T02:30:35.080Z",
+      "counts": {
+        "results": 0,
+        "skipped": 0
+      },
+      "sites": [],
+      "siteCount": 0,
+      "driver": null,
+      "analysisReady": true,
+      "skippedCount": 0,
+      "hasTypographyArt": false,
+      "typographyModelCount": 0,
+      "hasStrategyVisuals": true,
+      "cover": null
+    },
+    {
+      "runId": "2026-03-25_08-59-22_中秋节设计策略_query_driven_v5",
+      "query": "中秋节设计策略",
+      "title": "中秋节设计策略",
+      "createdAt": "2026-03-25T00:59:22.913Z",
+      "updatedAt": "2026-03-25T00:59:22.918Z",
+      "counts": {
+        "results": 0,
+        "skipped": 0
+      },
+      "sites": [],
+      "siteCount": 0,
+      "driver": "local-strategy",
+      "analysisReady": true,
+      "skippedCount": 0,
+      "hasTypographyArt": false,
+      "typographyModelCount": 0,
+      "hasStrategyVisuals": true,
+      "cover": null
+    },
+    {
+      "runId": "2026-03-25_08-54-26_中秋节设计策略_query_driven_v4",
+      "query": "中秋节设计策略",
+      "title": "中秋节设计策略",
+      "createdAt": "2026-03-25T00:54:26.812Z",
+      "updatedAt": "2026-03-25T00:54:26.822Z",
+      "counts": {
+        "results": 0,
+        "skipped": 0
+      },
+      "sites": [],
+      "siteCount": 0,
+      "driver": "local-strategy",
+      "analysisReady": true,
+      "skippedCount": 0,
+      "hasTypographyArt": false,
+      "typographyModelCount": 0,
+      "hasStrategyVisuals": true,
+      "cover": null
+    },
+    {
+      "runId": "2026-03-25_08-48-01_中秋节设计策略_query_driven_v3",
+      "query": "中秋节设计策略",
+      "title": "中秋节设计策略",
+      "createdAt": "2026-03-25T00:48:01.389Z",
+      "updatedAt": "2026-03-25T00:48:01.396Z",
+      "counts": {
+        "results": 0,
+        "skipped": 0
+      },
+      "sites": [],
+      "siteCount": 0,
+      "driver": "local-strategy",
+      "analysisReady": true,
+      "skippedCount": 0,
+      "hasTypographyArt": false,
+      "typographyModelCount": 0,
+      "hasStrategyVisuals": true,
+      "cover": null
+    },
+    {
+      "runId": "2026-03-25_08-27-55_中秋节设计策略_query_driven_v2",
+      "query": "中秋节设计策略",
+      "title": "中秋节设计策略",
+      "createdAt": "2026-03-25T00:27:55.948Z",
+      "updatedAt": "2026-03-25T00:27:55.956Z",
+      "counts": {
+        "results": 0,
+        "skipped": 0
+      },
+      "sites": [],
+      "siteCount": 0,
+      "driver": "local-strategy",
+      "analysisReady": true,
+      "skippedCount": 0,
+      "hasTypographyArt": false,
+      "typographyModelCount": 0,
+      "hasStrategyVisuals": true,
+      "cover": null
+    },
+    {
+      "runId": "2026-03-25_08-23-42_中秋节设计策略_query_driven",
+      "query": "中秋节设计策略",
+      "title": "中秋节设计策略",
+      "createdAt": "2026-03-25T00:23:42.948Z",
+      "updatedAt": "2026-03-25T00:23:42.967Z",
+      "counts": {
+        "results": 0,
+        "skipped": 0
+      },
+      "sites": [],
+      "siteCount": 0,
+      "driver": "local-strategy",
+      "analysisReady": true,
+      "skippedCount": 0,
+      "hasTypographyArt": false,
+      "typographyModelCount": 0,
+      "hasStrategyVisuals": true,
+      "cover": null
+    },
+    {
+      "runId": "2026-03-24_22-24-05_中秋节设计策略_286900",
+      "query": "中秋节设计策略",
+      "title": "中秋节设计策略",
+      "createdAt": "2026-03-24T14:24:05.703Z",
+      "updatedAt": "2026-03-24T14:24:05.721Z",
+      "counts": {
+        "results": 0,
+        "skipped": 0
+      },
+      "sites": [],
+      "siteCount": 0,
+      "driver": "local-strategy",
+      "analysisReady": true,
+      "skippedCount": 0,
+      "hasTypographyArt": false,
+      "typographyModelCount": 0,
+      "hasStrategyVisuals": true,
+      "cover": null
+    },
+    {
+      "runId": "2026-03-24_08-30-40_618年中大促_fd4ea9",
+      "query": "618年中大促",
+      "title": "618年中大促轻量设计简报",
+      "createdAt": "2026-03-24T00:31:43.809Z",
+      "updatedAt": "2026-03-24T00:35:30.838Z",
+      "counts": {
+        "results": 4,
+        "skipped": 0
+      },
+      "sites": [
+        "huaban",
+        "google_images",
+        "pinterest",
+        "zcool"
+      ],
+      "siteCount": 4,
+      "driver": "cdp",
+      "analysisReady": true,
+      "skippedCount": 0,
+      "hasTypographyArt": true,
+      "typographyModelCount": 2,
+      "hasStrategyVisuals": true,
+      "cover": "/history/2026-03-24_08-30-40_618%E5%B9%B4%E4%B8%AD%E5%A4%A7%E4%BF%83_fd4ea9/screenshots/huaban.search-1.png"
+    },
+    {
+      "runId": "2026-03-24_08-19-16_618年中大促_fd4ea9",
+      "query": "618年中大促",
+      "title": "618年中大促轻量简报",
+      "createdAt": "2026-03-24T00:20:20.164Z",
+      "updatedAt": "2026-03-24T00:24:18.257Z",
+      "counts": {
+        "results": 4,
+        "skipped": 0
+      },
+      "sites": [
+        "huaban",
+        "google_images",
+        "pinterest",
+        "zcool"
+      ],
+      "siteCount": 4,
+      "driver": "cdp",
+      "analysisReady": true,
+      "skippedCount": 0,
+      "hasTypographyArt": true,
+      "typographyModelCount": 2,
+      "hasStrategyVisuals": true,
+      "cover": "/history/2026-03-24_08-19-16_618%E5%B9%B4%E4%B8%AD%E5%A4%A7%E4%BF%83_fd4ea9/screenshots/huaban.search-1.png"
+    },
+    {
+      "runId": "2026-03-24_07-40-16_618-海报_65cd83",
+      "query": "618 海报",
+      "title": "618年中大促快决策简报",
+      "createdAt": "2026-03-23T23:41:20.635Z",
+      "updatedAt": "2026-03-23T23:45:26.675Z",
+      "counts": {
+        "results": 4,
+        "skipped": 0
+      },
+      "sites": [
+        "huaban",
+        "google_images",
+        "pinterest",
+        "zcool"
+      ],
+      "siteCount": 4,
+      "driver": "cdp",
+      "analysisReady": true,
+      "skippedCount": 0,
+      "hasTypographyArt": true,
+      "typographyModelCount": 2,
+      "hasStrategyVisuals": true,
+      "cover": "/history/2026-03-24_07-40-16_618-%E6%B5%B7%E6%8A%A5_65cd83/screenshots/huaban.search-1.png"
+    },
+    {
+      "runId": "2026-03-24_07-30-21_query_e6a9fc",
+      "query": "--",
+      "title": "未定义活动电商转化简报",
+      "createdAt": "2026-03-23T23:31:22.234Z",
+      "updatedAt": "2026-03-23T23:35:09.664Z",
+      "counts": {
+        "results": 4,
+        "skipped": 0
+      },
+      "sites": [
+        "huaban",
+        "google_images",
+        "pinterest",
+        "zcool"
+      ],
+      "siteCount": 4,
+      "driver": "cdp",
+      "analysisReady": true,
+      "skippedCount": 0,
+      "hasTypographyArt": true,
+      "typographyModelCount": 2,
+      "hasStrategyVisuals": true,
+      "cover": "/history/2026-03-24_07-30-21_query_e6a9fc/screenshots/huaban.search-1.png"
+    },
     {
       "runId": "2026-03-23_19-26-26_独立运行验证海报_8d6fc0",
       "query": "独立运行验证海报",

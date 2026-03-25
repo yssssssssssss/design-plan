@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { generateImageWithGeminiFlash, generateImagesFromWorkflow } from '../../../../geminiImageService';
 import { ChevronDown } from 'lucide-react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
@@ -111,16 +111,56 @@ type StrategyVisuals = {
   materialLight?: StrategyVisualsSite & { dribbble?: StrategyVisualsSite; webList?: StrategyVisualsSite[] };
   motion?: {
     prompt?: string;
+    specs?: Array<{ id?: string; description?: string }>;
+    projectConfig?: {
+      path?: string;
+      profileId?: string;
+      detected?: {
+        businessType?: string;
+        theme?: string;
+      };
+      resolved?: Record<string, any>;
+    };
+    registry?: {
+      projectConfigProfileId?: string;
+      profileId?: string;
+      enabledIds?: string[];
+    };
+    enhancement?: {
+      enhancersApplied?: Array<{ id?: string; role?: string; description?: string }>;
+      skillsAdapter?: {
+        status?: string;
+        mode?: string;
+        command?: string;
+        appliedSkill?: {
+          id?: string;
+          name?: string;
+          source?: string;
+        } | null;
+        appliedSkills?: Array<{
+          id?: string;
+          name?: string;
+          source?: string;
+        }>;
+      };
+      reviewNotes?: string[];
+      directives?: Record<string, any>;
+    };
     intent?: {
       userDemand?: string;
       summary?: string;
       expressionGoals?: string[];
       constraints?: string[];
+      specsApplied?: Array<{ id?: string; description?: string }>;
+      enhancersApplied?: Array<{ id?: string; role?: string; description?: string }>;
     };
     solution?: {
       recommendedApproach?: string;
       summary?: string;
       principles?: string[];
+      specsApplied?: Array<{ id?: string; description?: string }>;
+      enhancersApplied?: Array<{ id?: string; role?: string; description?: string }>;
+      reviewNotes?: string[];
       scenePlan?: Array<{
         name?: string;
         type?: string;
@@ -140,6 +180,16 @@ type StrategyVisuals = {
         durationMs: number;
         easing: string;
         purpose: string;
+        animationPlan?: Array<{
+          target?: string;
+          label?: string;
+          role?: string;
+          preset?: string;
+          durationMs?: number;
+          delayMs?: number;
+          loop?: boolean;
+          emphasis?: string;
+        }>;
         type?: string;
         config?: Record<string, any>;
         compiled?: {
@@ -159,6 +209,16 @@ type StrategyVisuals = {
       durationMs: number;
       easing: string;
       purpose: string;
+      animationPlan?: Array<{
+        target?: string;
+        label?: string;
+        role?: string;
+        preset?: string;
+        durationMs?: number;
+        delayMs?: number;
+        loop?: boolean;
+        emphasis?: string;
+      }>;
       type?: string;
       config?: Record<string, any>;
       compiled?: {
@@ -321,7 +381,7 @@ const fallbackRolePalettes = [
   },
 ];
 
-type MotionTheme = 'midautumn' | 'valentine' | 'yeargoods' | 'generic';
+type MotionTheme = 'midautumn' | 'valentine' | 'yeargoods' | 'midyearsale' | 'generic';
 
 function inferMotionTheme(brief: Brief | null, meta: Meta | null, strategyVisuals: StrategyVisuals | null): MotionTheme {
   const text = [
@@ -338,7 +398,510 @@ function inferMotionTheme(brief: Brief | null, meta: Meta | null, strategyVisual
   if (/(中秋|月|团圆|桂花|赏月)/.test(text)) return 'midautumn';
   if (/(情人节|告白|浪漫|甜蜜|礼赠|心动|约会)/.test(text)) return 'valentine';
   if (/(年货|春节|新春|红包|礼盒|灯笼|备货)/.test(text)) return 'yeargoods';
+  if (/(618|年中大促|年中促销|满减|用券|囤货|爆发期|低价让利)/.test(text)) return 'midyearsale';
   return 'generic';
+}
+
+function truncateMotionText(value: any, max = 24) {
+  const text = String(value || '').replace(/\s+/g, ' ').trim();
+  if (!text) return '';
+  return text.length > max ? `${text.slice(0, max)}…` : text;
+}
+
+function localizeMotionText(value: any) {
+  const text = String(value || '').trim();
+  if (!text) return '';
+
+  const exactMap: Record<string, string> = {
+    'E-commerce': '电商促销',
+    'Vibrant & Block-based': '高对比块面',
+    'Sticky CTA': '悬浮 CTA',
+    'Stage Narrative': '节奏叙事',
+    'Reading Flow': '阅读顺序',
+    'Hero (value prop)': '主利益点',
+    'Feature grid/cards (4-6)': '卖点卡片',
+    'Use cases or benefits': '利益说明',
+    'Social proof or logos': '信任补强',
+    'CTA': '行动收口',
+  };
+
+  if (exactMap[text]) return exactMap[text];
+
+  let next = text
+    .replace(/Hero \(value prop\)/gi, '主利益点')
+    .replace(/Feature grid\/cards \(4-6\)/gi, '卖点卡片')
+    .replace(/Use cases or benefits/gi, '利益说明')
+    .replace(/Social proof or logos/gi, '信任补强')
+    .replace(/CTA/gi, '行动收口')
+    .replace(/E-commerce/gi, '电商促销')
+    .replace(/Vibrant & Block-based/gi, '高对比块面')
+    .replace(/Sticky CTA/gi, '悬浮 CTA')
+    .replace(/Stage Narrative/gi, '节奏叙事')
+    .replace(/Reading Flow/gi, '阅读顺序');
+
+  if (/Clear feature hierarchy\. One key message per card\. Strong CTA repetition\./i.test(text)) {
+    next = '单卡单信息，重复强化 CTA 收口。';
+  }
+
+  return next;
+}
+
+function compactMotionLabel(value: any, max = 10) {
+  return truncateMotionText(localizeMotionText(value), max);
+}
+
+function buildMotionPreviewModel(item: any) {
+  const preview = item?.config?.preview || {};
+  if (preview?.display) {
+    return {
+      palette: preview.palette || {},
+      visualSystem: preview.visualSystem || {},
+      ...preview.display,
+    };
+  }
+  const directives = item?.config?.analysis?.directives || {};
+  const stagesRaw = Array.isArray(preview.stages) ? preview.stages : [];
+  const chipsRaw = Array.isArray(preview.chips) ? preview.chips : [];
+  const countdown = Array.isArray(preview.countdown) ? preview.countdown : [];
+
+  const stages = stagesRaw
+    .map((stage: string) => compactMotionLabel(stage, 8))
+    .filter(Boolean)
+    .slice(0, 3);
+
+  const chips = chipsRaw
+    .map((chip: string) => compactMotionLabel(chip, 10))
+    .filter(Boolean)
+    .slice(0, 3);
+
+  const badge = compactMotionLabel(preview.badge || directives?.hero?.badgeText || '重点标签', 12);
+  const headline = truncateMotionText(preview.headline || item?.name, 14);
+  const subline = truncateMotionText(localizeMotionText(preview.subline), 24);
+  const body = truncateMotionText(localizeMotionText(preview.body), 34);
+  const benefitText = truncateMotionText(localizeMotionText(preview.benefitText), 26);
+  const ctaText = truncateMotionText(localizeMotionText(preview.ctaText), 8) || '立即查看';
+  const eyebrow = compactMotionLabel(preview.eyebrow || '节奏叙事', 8);
+  const revealLabel = compactMotionLabel(preview.revealLabel || '重点内容', 10);
+  const countdownLabel = compactMotionLabel(preview.countdownLabel || '核心信息', 10);
+  const priceText = truncateMotionText(preview.priceText || '¥299 起', 10);
+
+  return {
+    palette: preview.palette || {},
+    visualSystem: preview.visualSystem || {},
+    badge,
+    headline,
+    subline,
+    body,
+    benefitText,
+    ctaText,
+    eyebrow,
+    revealLabel,
+    countdownLabel,
+    priceText,
+    chips,
+    stages,
+    countdown: countdown.slice(0, 3),
+  };
+}
+
+function getAnimationStep(item: any, target: string) {
+  const steps = Array.isArray(item?.animationPlan) ? item.animationPlan : [];
+  return steps.find((step: any) => step?.target === target) || null;
+}
+
+function buildAnimationStyle(item: any, target: string, extra: CSSProperties = {}, extraDelayMs = 0): CSSProperties {
+  const step = getAnimationStep(item, target);
+  if (!step) return extra;
+
+  const presetMap: Record<string, { animationName: string; easing: string }> = {
+    'moon-breath': { animationName: 'motionMoonBreath', easing: 'ease-in-out' },
+    'halo-pulse': { animationName: 'motionMoonHalo', easing: 'ease-out' },
+    'glow-pulse': { animationName: 'motionPulseGlow', easing: 'ease-in-out' },
+    'drift-x': { animationName: 'motionCloudDrift', easing: 'ease-in-out' },
+    'float-y': { animationName: 'motionTitleFloat', easing: 'ease-in-out' },
+    'settle-in': { animationName: 'motionSettleIn', easing: 'cubic-bezier(0.22,1,0.36,1)' },
+    'hinge-open': { animationName: 'motionGiftLid', easing: 'cubic-bezier(0.2,0.8,0.2,1)' },
+    'rise-fade': { animationName: 'motionGiftRise', easing: 'cubic-bezier(0.2,0.8,0.2,1)' },
+    'fade-up': { animationName: 'motionFadeUp', easing: 'cubic-bezier(0.22,1,0.36,1)' },
+    'gentle-pulse': { animationName: 'motionGentlePulse', easing: 'ease-in-out' },
+    'cta-float': { animationName: 'motionCtaFloat', easing: 'ease-in-out' },
+    'shine-sweep': { animationName: 'motionShineSweep', easing: 'ease-in-out' },
+    'price-pop': { animationName: 'motionPricePop', easing: 'cubic-bezier(0.2,0.8,0.2,1)' },
+    'stage-shift': { animationName: 'motionStageShift', easing: 'ease-in-out' },
+    'card-pulse': { animationName: 'motionStageCardPulse', easing: 'ease-in-out' },
+    'fade-switch': { animationName: 'motionFadeSwitch', easing: 'ease-in-out' },
+    'countdown-tick': { animationName: 'motionCountdownTick', easing: 'cubic-bezier(0.22,1,0.36,1)' },
+    'rail-glow': { animationName: 'motionRailGlow', easing: 'ease-in-out' },
+    'soft-float': { animationName: 'motionSemanticFloat', easing: 'ease-in-out' },
+  };
+
+  const segments = Array.isArray(step?.segments) && step.segments.length
+    ? step.segments
+    : [{ preset: step?.preset, durationMs: step?.durationMs, delayMs: step?.delayMs, loop: step?.loop }];
+
+  const resolved = segments
+    .map((segment: any) => {
+      const preset = presetMap[segment?.preset || ''];
+      if (!preset) return null;
+      return {
+        animationName: preset.animationName,
+        animationDuration: `${Math.max(120, Number(segment?.durationMs || 0))}ms`,
+        animationDelay: `${Math.max(0, Number(segment?.delayMs || 0) + Number(extraDelayMs || 0))}ms`,
+        animationTimingFunction: preset.easing,
+        animationIterationCount: segment?.loop ? 'infinite' : '1',
+        animationFillMode: 'both',
+      };
+    })
+    .filter(Boolean);
+
+  if (!resolved.length) return extra;
+
+  return {
+    ...extra,
+    animationName: resolved.map((item: any) => item.animationName).join(', '),
+    animationDuration: resolved.map((item: any) => item.animationDuration).join(', '),
+    animationDelay: resolved.map((item: any) => item.animationDelay).join(', '),
+    animationTimingFunction: resolved.map((item: any) => item.animationTimingFunction).join(', '),
+    animationIterationCount: resolved.map((item: any) => item.animationIterationCount).join(', '),
+    animationFillMode: resolved.map((item: any) => item.animationFillMode).join(', '),
+  };
+}
+
+function renderSemanticMotionPreview(item: any, motionTheme: MotionTheme) {
+  const preview = item?.config?.preview || {};
+  const visual = buildMotionPreviewModel(item);
+  const palette = visual.palette || preview.palette || {};
+  const visualSystem = visual.visualSystem || {};
+  const colorSystem = visualSystem?.colorSystem || {};
+  const accent = palette.accent || (motionTheme === 'midyearsale' ? '#FF5A36' : '#4666A8');
+  const textMuted = colorSystem?.muted || palette.textMuted || 'rgba(255,255,255,0.72)';
+  const panelBg = colorSystem?.panelBg || 'rgba(255,255,255,0.10)';
+  const panelBgSoft = colorSystem?.panelBgSoft || 'rgba(255,255,255,0.08)';
+  const panelBorder = colorSystem?.panelBorder || 'rgba(255,255,255,0.12)';
+  const chipBg = colorSystem?.chipBg || 'rgba(255,255,255,0.10)';
+  const chipBorder = colorSystem?.chipBorder || 'rgba(255,255,255,0.10)';
+  const chipText = colorSystem?.chipText || 'rgba(255,255,255,0.88)';
+  const badgeBg = colorSystem?.badgeBg || accent;
+  const badgeText = colorSystem?.badgeText || '#FFFFFF';
+  const railBase = colorSystem?.railBase || 'rgba(255,255,255,0.14)';
+  const railActive = colorSystem?.railActive || accent;
+  const divider = colorSystem?.divider || 'rgba(255,255,255,0.10)';
+  const ctaStart = colorSystem?.ctaGradientStart || accent;
+  const ctaEnd = colorSystem?.ctaGradientEnd || '#FF8A57';
+  const ctaText = colorSystem?.ctaText || '#FFFFFF';
+  const titleTone = colorSystem?.title || '#FFFFFF';
+  const bodyTone = colorSystem?.body || 'rgba(255,255,255,0.92)';
+  const priceTone = colorSystem?.priceText || '#FFFFFF';
+  const countdownBg = colorSystem?.countdownBg || 'rgba(255,255,255,0.10)';
+  const countdownBorder = colorSystem?.countdownBorder || 'rgba(255,255,255,0.10)';
+  const highlightCard = colorSystem?.highlightCard || 'rgba(255,255,255,0.10)';
+
+  if (preview.layout === 'hero-tension') {
+    const countdown = visual.countdown;
+    const chips = visual.chips;
+    const titleClass = visualSystem?.titleScale === 'display-xl' ? 'text-[34px] md:text-[38px]' : 'text-[30px]';
+    return (
+      <div className="relative z-10 flex h-full min-h-[320px] flex-col overflow-hidden rounded-2xl p-5">
+        <div className="motion-scene-vignette absolute inset-0" />
+        <div className="motion-sale-glow absolute right-0 top-0 h-28 w-28 rounded-full blur-3xl" />
+        <div className="relative z-20 inline-flex w-fit items-center rounded-full px-3 py-1 text-[11px] font-semibold backdrop-blur-md" style={{ border: `1px solid ${panelBorder}`, backgroundColor: panelBg, color: badgeText }}>
+          <span className="mr-2 inline-block h-2 w-2 rounded-full" style={{ backgroundColor: accent }} />
+          {visual.badge}
+        </div>
+        <div className="relative z-10 mt-4 grid flex-1 gap-3 md:grid-cols-[1.4fr_0.8fr]">
+          <div className="rounded-[24px] px-5 py-5 backdrop-blur-md" style={{ border: `1px solid ${panelBorder}`, backgroundColor: panelBg }}>
+            <div className={`font-black leading-[1.02] tracking-[-0.05em] ${titleClass}`} style={{ maxWidth: visualSystem?.titleMaxWidth || '90%', color: titleTone }}>
+              {visual.headline}
+            </div>
+            <div className="mt-3 text-sm leading-6" style={{ color: bodyTone }}>{visual.subline}</div>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {chips.map((chip: string) => (
+                <span key={chip} className="rounded-full px-3 py-1 text-[11px]" style={{ border: `1px solid ${chipBorder}`, backgroundColor: chipBg, color: chipText }}>{chip}</span>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-[24px] px-4 py-4 backdrop-blur-md" style={{ border: `1px solid ${panelBorder}`, backgroundColor: panelBgSoft }}>
+            <div className="text-[11px] uppercase tracking-[0.24em]" style={{ color: textMuted }}>{visual.countdownLabel}</div>
+            {countdown.length ? (
+              <div className="mt-3 grid grid-cols-3 gap-2">
+                {countdown.map((unit: string, unitIdx: number) => (
+                  <div key={`${unit}-${unitIdx}`} className="motion-countdown-chip rounded-2xl py-3 text-center text-[26px] font-black tracking-[-0.04em]" style={{ animationDelay: `${unitIdx * 0.18}s`, border: `1px solid ${countdownBorder}`, backgroundColor: countdownBg, color: titleTone }}>
+                    {unit}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="motion-title-float mt-4 text-[24px] font-black tracking-[-0.04em]" style={{ color: titleTone }}>{visual.headline}</div>
+            )}
+            <div className="mt-4 h-1 overflow-hidden rounded-full" style={{ backgroundColor: railBase }}>
+              <div className="motion-stage-highlight h-full w-1/2 rounded-full" style={{ backgroundColor: railActive }} />
+            </div>
+          </div>
+        </div>
+        <div className="relative z-10 mt-3 rounded-[24px] px-5 py-4 backdrop-blur-md" style={{ border: `1px solid ${panelBorder}`, backgroundColor: panelBgSoft }}>
+          <div className="text-[11px] uppercase tracking-[0.24em]" style={{ color: textMuted }}>阅读牵引</div>
+          <div className="mt-2 flex items-center gap-3">
+            <div className="h-2 w-2 rounded-full" style={{ backgroundColor: titleTone }} />
+            <div className="h-[2px] flex-1" style={{ backgroundColor: railBase }} />
+            <div className="h-2 w-2 rounded-full" style={{ backgroundColor: railActive }} />
+            <div className="h-[2px] flex-1" style={{ backgroundColor: railBase }} />
+            <div className="h-2 w-2 rounded-full bg-white/35" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (preview.layout === 'sequence-flow') {
+    const stages = visual.stages;
+    const chips = visual.chips;
+    const titleClass = visualSystem?.titleScale === 'display-lg' ? 'text-[28px] md:text-[30px]' : 'text-[26px]';
+    return (
+      <div className="relative z-10 flex h-full min-h-[320px] flex-col overflow-hidden rounded-2xl p-5">
+        <div className="motion-scene-vignette absolute inset-0" />
+        <div className="relative z-10">
+          <div className="text-[11px] uppercase tracking-[0.24em]" style={{ color: textMuted }}>{visual.eyebrow}</div>
+          <div className={`mt-3 font-black leading-[1.08] tracking-[-0.05em] ${titleClass}`} style={{ maxWidth: visualSystem?.titleMaxWidth || '78%', color: titleTone }}>
+            {visual.headline || visual.body || item?.name}
+          </div>
+        </div>
+        <div className="relative z-10 mt-5 rounded-[24px] p-3 backdrop-blur-md" style={{ border: `1px solid ${panelBorder}`, backgroundColor: panelBgSoft }}>
+          <div className="relative grid grid-cols-3 gap-3">
+            <div className="motion-stage-highlight absolute inset-y-0 left-0 w-[calc(33.333%-8px)] rounded-[18px]" style={{ backgroundColor: highlightCard }} />
+            {stages.map((stage: string, idx: number) => (
+              <div key={stage} className="relative z-10 rounded-[18px] px-3 py-4" style={{ border: `1px solid ${chipBorder}`, backgroundColor: chipBg }}>
+                <div className="text-[10px] uppercase tracking-[0.22em] text-white/45">0{idx + 1}</div>
+                <div className="mt-2 text-sm font-semibold leading-5" style={{ color: titleTone }}>{stage}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="motion-stage-card relative z-10 mt-4 rounded-[24px] px-5 py-4 backdrop-blur-md" style={{ border: `1px solid ${panelBorder}`, backgroundColor: panelBg }}>
+          <div className="text-sm leading-6" style={{ color: bodyTone }}>{visual.body}</div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {chips.map((chip: string) => (
+              <span key={chip} className="rounded-full px-3 py-1 text-[11px]" style={{ border: `1px solid ${chipBorder}`, backgroundColor: chipBg, color: chipText }}>{chip}</span>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (preview.layout === 'conversion-focus') {
+    const chips = visual.chips;
+    const priceClass = visualSystem?.priceScale === 'hero-price' ? 'text-[42px] md:text-[48px]' : 'text-[36px]';
+    const ctaClass = visualSystem?.ctaSize === 'xl' ? 'py-4 text-base' : 'py-3 text-sm';
+    const showPrice = visualSystem?.showPrice !== false;
+    if (motionTheme === 'midautumn') {
+      return (
+        <div className="relative z-10 flex h-full min-h-[300px] flex-col overflow-hidden rounded-2xl p-5">
+          <div className="motion-scene-vignette absolute inset-0" />
+          <div className="motion-warm-haze absolute inset-x-8 top-8 h-16 rounded-full blur-2xl" />
+          <div className="absolute right-8 top-7 h-16 w-16 rounded-full border border-white/15 bg-white/6 blur-md" />
+          <div className="relative z-10 inline-flex w-fit items-center rounded-full px-3 py-1 text-[11px] font-semibold backdrop-blur-md" style={{ border: `1px solid ${panelBorder}`, backgroundColor: panelBgSoft, color: badgeText }}>
+            <span className="mr-2 inline-block h-2 w-2 rounded-full" style={{ backgroundColor: accent }} />
+            {visual.badge || '月夜礼遇'}
+          </div>
+          <div className="relative z-10 mt-4 rounded-[28px] px-5 py-5 backdrop-blur-md" style={buildAnimationStyle(item, 'benefit-card', { border: `1px solid ${panelBorder}`, backgroundColor: panelBg })}>
+            <div className="text-[11px] uppercase tracking-[0.24em]" style={{ color: textMuted }}>{visual.eyebrow || '礼遇引导'}</div>
+            <div className="mt-3 text-[26px] font-black tracking-[-0.05em]" style={{ color: titleTone }}>{visual.headline || '中秋礼遇入口'}</div>
+            <div className="mt-3 text-sm leading-7" style={{ color: bodyTone }}>{visual.benefitText}</div>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {chips.slice(0, 3).map((chip: string) => (
+                <span key={chip} className="rounded-full px-3 py-1 text-[11px]" style={{ border: `1px solid ${chipBorder}`, backgroundColor: chipBg, color: chipText }}>{chip}</span>
+              ))}
+            </div>
+            {showPrice ? (
+              <div className="mt-5 inline-flex rounded-full px-4 py-2 text-sm font-semibold" style={{ backgroundColor: countdownBg, border: `1px solid ${countdownBorder}`, color: priceTone }}>
+                {visual.priceText}
+              </div>
+            ) : null}
+          </div>
+          <div className="relative z-10 mt-4 flex items-center gap-3">
+            <div className="h-px flex-1" style={{ backgroundColor: divider }} />
+            <div className="text-[10px] uppercase tracking-[0.22em]" style={{ color: textMuted }}>gentle action</div>
+            <div className="h-px flex-1" style={{ backgroundColor: divider }} />
+          </div>
+          <div className="relative z-10 mt-4 flex justify-start">
+            <div className={`motion-cta-button relative rounded-full px-5 text-center font-semibold shadow-[0_18px_40px_rgba(200,74,58,0.18)] ${ctaClass}`} style={buildAnimationStyle(item, 'cta-button', { background: `linear-gradient(135deg, ${ctaStart} 0%, ${ctaEnd} 100%)`, color: ctaText })}>
+              <div className="motion-cta-shine" style={buildAnimationStyle(item, 'cta-shine')} />
+              <span className="relative z-10">{visual.ctaText || '查看礼盒'}</span>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return (
+      <div className="relative z-10 flex h-full min-h-[300px] flex-col overflow-hidden rounded-2xl p-5">
+        <div className="motion-scene-vignette absolute inset-0" />
+        <div className="motion-badge-pop relative z-10 w-fit rounded-full px-4 py-2 text-xs font-semibold shadow-[0_14px_30px_rgba(255,90,54,0.28)]" style={{ backgroundColor: badgeBg, color: badgeText }}>
+          {visual.badge || '优惠标签'}
+        </div>
+        <div className="relative z-10 mt-4 rounded-[24px] px-5 py-5 backdrop-blur-md" style={{ border: `1px solid ${panelBorder}`, backgroundColor: panelBg }}>
+          <div className="text-[11px] uppercase tracking-[0.24em]" style={{ color: textMuted }}>{visual.eyebrow || '利益点先建立'}</div>
+          <div className="mt-3 text-base font-medium leading-7" style={{ color: bodyTone }}>{visual.benefitText}</div>
+          {showPrice ? <div className={`motion-price-pop mt-4 font-black tracking-[-0.06em] ${priceClass}`} style={{ color: priceTone }}>{visual.priceText}</div> : null}
+          <div className="mt-4 flex flex-wrap gap-2">
+            {chips.slice(0, 2).map((chip: string) => (
+              <span key={chip} className="rounded-full px-3 py-1 text-[11px]" style={{ border: `1px solid ${chipBorder}`, backgroundColor: chipBg, color: chipText }}>{chip}</span>
+            ))}
+          </div>
+        </div>
+        <div className="relative z-10 mt-4 h-px" style={{ backgroundColor: divider }} />
+        <div className={`motion-cta-button relative z-10 mt-4 rounded-[22px] px-5 text-center font-semibold shadow-[0_18px_40px_rgba(255,90,54,0.28)] ${ctaClass}`} style={{ background: `linear-gradient(135deg, ${ctaStart} 0%, ${ctaEnd} 100%)`, color: ctaText }}>
+          <div className="motion-cta-shine" />
+          <span className="relative z-10">{visual.ctaText || '立即查看'}</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (preview.layout === 'atmosphere-focus') {
+    const chips = Array.isArray(preview.chips) ? preview.chips : [];
+    if (motionTheme === 'midautumn') {
+      return (
+        <div className="relative z-10 flex h-full items-center justify-center overflow-hidden rounded-2xl">
+          <div className="motion-scene-vignette absolute inset-0" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_26%,rgba(246,211,109,0.26),rgba(246,211,109,0.08)_22%,rgba(0,0,0,0)_44%)]" />
+          <div className="absolute inset-x-10 top-14 h-28 rounded-full blur-3xl" style={{ background: 'radial-gradient(circle, rgba(246,211,109,0.26) 0%, rgba(246,211,109,0.08) 48%, rgba(0,0,0,0) 100%)' }} />
+          <div className="motion-cloud motion-cloud-a" style={buildAnimationStyle(item, 'cloud-layer')} />
+          <div className="motion-cloud motion-cloud-b" style={buildAnimationStyle(item, 'cloud-layer', {}, 420)} />
+          <div className="motion-cloud motion-cloud-c" style={buildAnimationStyle(item, 'cloud-layer', {}, 760)} />
+          <div className="motion-osmanthus motion-osmanthus-a" />
+          <div className="motion-osmanthus motion-osmanthus-b" />
+          <div className="motion-osmanthus motion-osmanthus-c" />
+          <div className="absolute inset-x-0 top-6 text-center text-[11px] uppercase tracking-[0.28em]" style={{ color: textMuted }}>{preview.badge || '月夜礼遇'}</div>
+          <div className="motion-moon-core absolute left-1/2 top-12 z-20 h-28 w-28 -translate-x-1/2 rounded-full shadow-[0_0_70px_rgba(246,211,109,0.7)]" style={buildAnimationStyle(item, 'moon-core', { background: 'radial-gradient(circle at 35% 35%, #FFF5CF 0%, #F6D36D 58%, #E7B955 100%)' })} />
+          <div className="motion-moon-halo absolute left-1/2 top-[36px] z-10 h-44 w-44 -translate-x-1/2 rounded-full border border-white/35" style={buildAnimationStyle(item, 'halo-rings')} />
+          <div className="motion-moon-halo absolute left-1/2 top-[18px] z-10 h-56 w-56 -translate-x-1/2 rounded-full border border-white/18" style={buildAnimationStyle(item, 'halo-rings', {}, 1100)} />
+          <div className="absolute inset-x-8 bottom-[84px] h-24 rounded-[999px] blur-3xl" style={{ background: 'linear-gradient(180deg, rgba(246,211,109,0.08), rgba(246,211,109,0.22), rgba(0,0,0,0))' }} />
+          <div className="absolute inset-x-0 bottom-0 h-28 bg-[linear-gradient(180deg,rgba(16,10,8,0),rgba(16,10,8,0.58)_34%,rgba(16,10,8,0.92)_100%)]" />
+          <div className="absolute bottom-6 left-1/2 z-30 w-[82%] -translate-x-1/2 rounded-[28px] border border-white/10 bg-white/10 px-5 py-5 text-center backdrop-blur-md shadow-[0_20px_60px_rgba(0,0,0,0.16)]">
+            <div className="motion-title-float text-[30px] font-bold tracking-[0.04em] text-white drop-shadow-[0_10px_28px_rgba(0,0,0,0.22)]" style={buildAnimationStyle(item, 'headline')}>{preview.headline || item?.name}</div>
+            <div className="mt-3 text-sm leading-7" style={{ color: textMuted }}>{preview.subline || ''}</div>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              {chips.slice(0, 3).map((chip: string) => (
+                <span key={chip} className="rounded-full border border-white/10 bg-white/10 px-3 py-1 text-[11px] text-white/85">{chip}</span>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return (
+      <div className="relative z-10 flex h-full items-center justify-center overflow-hidden rounded-2xl">
+        <div className="motion-scene-vignette absolute inset-0" />
+        <div className="motion-semantic-orb motion-semantic-orb-a" style={{ background: accent }} />
+        <div className="motion-semantic-orb motion-semantic-orb-b" style={{ background: palette.glow || 'rgba(255,255,255,0.18)' }} />
+        <div className="motion-semantic-orb motion-semantic-orb-c" style={{ background: 'rgba(255,255,255,0.24)' }} />
+        <div className="absolute bottom-6 left-1/2 z-30 w-[78%] -translate-x-1/2 rounded-2xl border border-white/10 bg-white/10 px-4 py-4 text-center backdrop-blur-md">
+          <div className="text-xs uppercase tracking-[0.24em]" style={{ color: textMuted }}>{preview.badge || 'Atmosphere'}</div>
+          <div className="motion-title-float mt-2 text-2xl font-bold text-white">{preview.headline || item?.name}</div>
+          <div className="mt-1 text-sm" style={{ color: textMuted }}>{preview.subline || ''}</div>
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
+            {chips.slice(0, 3).map((chip: string) => (
+              <span key={chip} className="rounded-full border border-white/10 bg-white/10 px-3 py-1 text-[11px] text-white/85">{chip}</span>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (preview.layout === 'reveal-focus') {
+    if (motionTheme === 'midautumn') {
+      return (
+        <div className="relative z-10 flex h-full items-center justify-center overflow-hidden rounded-2xl">
+          <div className="motion-scene-vignette absolute inset-0" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_34%,rgba(246,211,109,0.14),rgba(246,211,109,0.04)_24%,rgba(0,0,0,0)_48%)]" />
+          <div className="motion-sale-glow absolute bottom-[104px] left-1/2 h-36 w-36 -translate-x-1/2 rounded-full blur-3xl" style={buildAnimationStyle(item, 'glow', { background: 'radial-gradient(circle, rgba(246,211,109,0.38) 0%, rgba(246,211,109,0.1) 55%, rgba(246,211,109,0) 100%)' })} />
+          <div className="absolute inset-x-10 bottom-[92px] h-20 rounded-full blur-3xl" style={{ background: 'linear-gradient(90deg, rgba(246,211,109,0.08), rgba(246,211,109,0.2), rgba(246,211,109,0.08))' }} />
+          <div className="motion-gift-box absolute bottom-8 left-1/2 z-10 h-28 w-36 -translate-x-1/2 rounded-b-[28px] shadow-[0_30px_70px_rgba(0,0,0,0.34)]" style={buildAnimationStyle(item, 'gift-box-base', { background: `linear-gradient(180deg, ${accent} 0%, #8B2317 100%)` })}>
+            <div className="absolute inset-y-0 left-1/2 w-3 -translate-x-1/2 bg-[#F6C453]" />
+            <div className="absolute inset-x-0 top-0 h-6 rounded-t-[18px] bg-white/8" />
+          </div>
+          <div className="motion-gift-lid absolute bottom-[132px] left-1/2 z-20 h-12 w-40 -translate-x-1/2 rounded-[18px] shadow-[0_22px_40px_rgba(0,0,0,0.22)]" style={buildAnimationStyle(item, 'gift-lid', { background: `linear-gradient(180deg, ${accent} 0%, #9F1818 100%)` })}>
+            <div className="absolute inset-y-0 left-1/2 w-3 -translate-x-1/2 bg-[#F6C453]" />
+          </div>
+          <div className="motion-gift-product absolute bottom-[172px] left-1/2 z-30 -translate-x-1/2 rounded-full px-5 py-3 text-sm font-semibold text-slate-900 shadow-[0_18px_34px_rgba(246,196,83,0.32)]" style={buildAnimationStyle(item, 'gift-label', { backgroundColor: '#F6C453' })}>
+            {preview.revealLabel || '中秋限定'}
+          </div>
+          <div className="motion-osmanthus motion-osmanthus-a" />
+          <div className="motion-osmanthus motion-osmanthus-b" />
+          <div className="motion-osmanthus motion-osmanthus-c" />
+          <div className="absolute bottom-5 left-1/2 z-30 w-[82%] -translate-x-1/2 rounded-[28px] border border-white/10 bg-white/10 px-5 py-5 text-center backdrop-blur-md shadow-[0_20px_60px_rgba(0,0,0,0.18)]">
+            <div className="text-[11px] uppercase tracking-[0.24em]" style={{ color: textMuted }}>{preview.badge || '礼盒揭示'}</div>
+            <div className="motion-title-float mt-2 text-[28px] font-bold text-white drop-shadow-[0_10px_24px_rgba(0,0,0,0.22)]" style={buildAnimationStyle(item, 'gift-label', {}, 120)}>{preview.headline || item?.name}</div>
+            <div className="mt-2 text-sm leading-6" style={{ color: textMuted }}>礼盒开启后，限定礼遇与主视觉信息被自然感知。</div>
+            <div className="mt-3 inline-flex rounded-full border border-white/10 bg-white/10 px-4 py-2 text-sm font-semibold text-white">{preview.ctaText || '查看礼盒'}</div>
+          </div>
+        </div>
+      );
+    }
+    return (
+      <div className="relative z-10 flex h-full items-center justify-center overflow-hidden rounded-2xl">
+        <div className="motion-scene-vignette absolute inset-0" />
+        <div className="motion-sale-glow absolute bottom-12 left-1/2 h-24 w-24 -translate-x-1/2 rounded-full blur-3xl" />
+        <div className="motion-reveal-box absolute bottom-6 left-1/2 h-20 w-28 -translate-x-1/2 rounded-[22px]" style={{ background: `linear-gradient(180deg, ${accent} 0%, #8B2317 100%)` }} />
+        <div className="motion-reveal-card absolute bottom-[96px] left-1/2 -translate-x-1/2 rounded-full px-5 py-2 text-sm font-semibold text-slate-900 shadow-[0_18px_32px_rgba(255,255,255,0.12)]" style={{ backgroundColor: '#F8C86B' }}>
+          {preview.revealLabel || '重点内容'}
+        </div>
+        <div className="absolute bottom-4 left-1/2 z-30 w-[78%] -translate-x-1/2 rounded-2xl border border-white/10 bg-white/10 px-4 py-3 text-center backdrop-blur-md">
+          <div className="text-xl font-bold text-white">{preview.headline || item?.name}</div>
+          <div className="mt-2 inline-flex rounded-full border border-white/10 bg-white/10 px-4 py-2 text-sm font-semibold text-white">{preview.ctaText || '立即查看'}</div>
+        </div>
+      </div>
+    );
+  }
+
+  return null;
+}
+
+function getMotionSignalMeta(key: string) {
+  const map: Record<string, { label: string; desc: string }> = {
+    urgency: { label: '时效压力', desc: '强调开抢时点、倒计时、窗口感' },
+    conversion: { label: '转化收口', desc: '强调价格、利益点与 CTA 收束' },
+    stage: { label: '阶段切换', desc: '强调预热 / 爆发 / 返场等顺序' },
+    atmosphere: { label: '氛围建立', desc: '强调情绪锚点和主视觉情绪' },
+    clarity: { label: '信息清晰', desc: '强调快读、层级与理解成本' },
+    gift: { label: '揭示感', desc: '强调揭晓、开盒、惊喜出现' },
+    premium: { label: '质感克制', desc: '强调高级、克制、顺滑节奏' },
+    rhythm: { label: '节奏记忆', desc: '强调强弱变化和记忆节拍' },
+  };
+  return map[key] || { label: key, desc: '' };
+}
+
+function getSortedMotionSignals(signals: Record<string, number> | undefined) {
+  if (!signals) return [];
+  return Object.entries(signals)
+    .filter(([, value]) => typeof value === 'number' && value > 0)
+    .sort((a, b) => b[1] - a[1]);
+}
+
+function localizeAnimationPreset(value: string) {
+  const map: Record<string, string> = {
+    'moon-breath': '月晕呼吸',
+    'halo-pulse': '光晕扩散',
+    'glow-pulse': '柔光脉冲',
+    'drift-x': '水平缓移',
+    'float-y': '轻浮动',
+    'settle-in': '落位稳定',
+    'hinge-open': '开启揭示',
+    'rise-fade': '上浮显现',
+    'fade-up': '淡入上浮',
+    'gentle-pulse': '轻呼吸',
+    'cta-float': 'CTA 浮动',
+    'shine-sweep': '扫光划过',
+    'price-pop': '价格轻弹',
+    'stage-shift': '阶段滑移',
+    'card-pulse': '卡片脉冲',
+    'fade-switch': '内容切换',
+    'countdown-tick': '倒计时跳动',
+    'rail-glow': '轨道发光',
+    'soft-float': '柔和浮动',
+  };
+  return map[value] || value;
 }
 
 function buildTypographyDirections(brief: Brief | null): TypographyDirection[] {
@@ -799,6 +1362,7 @@ export default function Home() {
         <div className="container py-4 flex justify-between items-center">
           <h1 className="text-2xl font-bold text-slate-900">2026 Design Trends</h1>
           <div className="flex gap-6 text-sm font-medium text-slate-600">
+            <a href="#strategy-panel" className="hover:text-slate-900 transition">Strategy</a>
             <a href="#trends" className="hover:text-slate-900 transition">Trends</a>
             <a href="#palette" className="hover:text-slate-900 transition">Colors</a>
             <a href="#keywords" className="hover:text-slate-900 transition">Keywords</a>
@@ -806,43 +1370,56 @@ export default function Home() {
         </div>
       </nav>
 
-      {/* Hero Section */}
-      <section className="pt-32 pb-20 relative">
-        <div className="container">
-          <div className="max-w-3xl">
-            <div className="mb-6 inline-block">
-              <span className="text-sm font-semibold text-slate-600 uppercase tracking-wider">
-                Design Trends 2026
-              </span>
+      {/* Strategy Panel (moved to top) */}
+      {brief?.strategy ? (
+        <section id="strategy-panel" className="pt-32 pb-16 relative">
+          <div className="container">
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="md:col-span-2 pb-2">
+                <div className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">Strategy First</div>
+                <h2 className="mt-3 text-4xl md:text-6xl font-bold text-slate-900">策略面板</h2>
+                {brief?.title || meta?.query ? (
+                  <div className="mt-3 text-lg md:text-2xl font-medium text-slate-600">{brief?.title || meta?.query}</div>
+                ) : null}
+                <p className="mt-4 text-lg text-slate-600 max-w-4xl">
+                  {brief?.philosophy || '优先展示本次策略拆解，让页面先回答“为什么这样做”，再往下看具体图形、材质、动效和结果。'}
+                </p>
+                {meta?.runId ? (
+                  <div className="mt-3 text-sm text-slate-400 font-mono">run: {meta.runId}</div>
+                ) : null}
+              </div>
+
+              {[
+                ["核心心智", brief.strategy.coreMindset],
+                ["视觉色调", brief.strategy.visualTone],
+                ["图形形态语言", brief.strategy.shapeLanguage],
+                ["质感材质光影", brief.strategy.materialLight],
+                ["动效交互动态", Array.isArray(strategyVisuals?.motion?.generated) && strategyVisuals.motion.generated.length > 0 ? strategyVisuals.motion.generated.map((item: any) => `${item?.name}：${item?.purpose || item?.scene || ''}`).join("；") : (Array.isArray(brief.strategy.motion) ? brief.strategy.motion.join("；") : "")],
+                ["文案语感调性", brief.strategy.copyTone],
+                ["字体字型排版", brief.strategy.typographyLayout],
+                ["策略解读与场景侧重", brief.strategy.scenarioFocus],
+              ].map(([title, body]) => (
+                <div key={title} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                  <div className="text-sm font-semibold text-slate-900">{title}</div>
+                  <div className="mt-2 text-slate-600 text-sm leading-relaxed whitespace-pre-wrap">{body as any}</div>
+                </div>
+              ))}
             </div>
-            <h2 className="text-6xl md:text-7xl font-bold mb-6 leading-tight text-slate-900">
-              Balance &<br />
-              <span className="bg-gradient-to-r from-purple-600 via-emerald-600 to-orange-600 bg-clip-text text-transparent">
-                Resonance
-              </span>
-            </h2>
-            <p className="text-xl text-slate-600 mb-8 leading-relaxed">
-              Explore the visual language of 2026: where minimalist serenity meets bold expression, where imperfection becomes intentional, and where technology embraces artistry.
-            </p>
-            <div className="flex gap-4">
-              <button className="px-8 py-3 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition font-medium">
-                Explore Trends
-              </button>
-              <button className="px-8 py-3 border border-slate-300 text-slate-900 rounded-lg hover:border-slate-400 transition font-medium">
-                View Palette
-              </button>
-            </div>
+
+            {Array.isArray(brief.strategy.enKeywords) && brief.strategy.enKeywords.length ? (
+              <div className="mt-8 flex flex-wrap gap-2">
+                {brief.strategy.enKeywords.map((k: string) => (
+                  <span key={k} className="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-sm">
+                    {k}
+                  </span>
+                ))}
+              </div>
+            ) : null}
           </div>
-        </div>
+        </section>
+      ) : null}
 
-      {/* Scroll Indicator */}
-      <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
-        <ChevronDown className="text-slate-400" size={24} />
-        </div>
-      </section>
-
-      {/* Organic Divider */}
-      <div className="w-full h-20 bg-gradient-to-b from-transparent via-purple-50/30 to-transparent" />
+      <div className="w-full h-16 bg-gradient-to-b from-transparent via-slate-50/60 to-transparent" />
 
       {/* Results Section (from design-plan) */}
       <section id="trends" className="py-20 relative">
@@ -1237,92 +1814,61 @@ export default function Home() {
             <div className="mb-10">
               <h3 className="text-4xl md:text-5xl font-bold text-slate-900 mb-4">Motion Strategy</h3>
               <p className="text-lg text-slate-600 max-w-4xl">
-                当前动效板块按“诉求分析 → 方案选择 → 编译结果 → 页面呈现”的四步组织，并直接展示已编译的网页动效结果。
+                基于本次 brief 的真实诉求推导动效方向，并将 3 个场景编译为可在页面中直接播放的网页动效预览。
               </p>
             </div>
             {(() => {
               const motionScenes = (strategyVisuals?.motion?.compiled?.scenes?.length
                 ? strategyVisuals.motion.compiled.scenes
                 : (strategyVisuals?.motion?.generated || [])) as Array<any>;
-              const motionSteps = [
-                {
-                  step: '01',
-                  title: '分析用户诉求',
-                  body: strategyVisuals?.motion?.intent?.summary || strategyVisuals?.motion?.intent?.userDemand || '从 brief 与 query 中提取动效表达诉求。',
-                },
-                {
-                  step: '02',
-                  title: '制定动效方案',
-                  body: strategyVisuals?.motion?.solution?.summary || strategyVisuals?.motion?.solution?.recommendedApproach || '根据诉求选择最合适的动效表达方案。',
-                },
-                {
-                  step: '03',
-                  title: '编译动效结果',
-                  body: motionScenes.length
-                    ? `已编译 ${motionScenes.length} 个网页动效场景，渲染引擎：${strategyVisuals?.motion?.compiled?.engine || 'design-plan-css-motion-v1'}。`
-                    : '当前无可编译的动效场景。',
-                },
-                {
-                  step: '04',
-                  title: '页面呈现',
-                  body: '下方预览区直接呈现已编译结果，并保留场景、时间线与用途说明。',
-                },
-              ];
+              const motionTheme = inferMotionTheme(brief, meta, strategyVisuals);
               return (
-                <div className="space-y-10">
-                  <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-                    {motionSteps.map((item) => (
-                      <div key={item.step} className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm">
-                        <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">{item.step}</div>
-                        <div className="mt-3 text-lg font-semibold text-slate-900">{item.title}</div>
-                        <div className="mt-3 text-sm leading-7 text-slate-600">{item.body}</div>
-                      </div>
-                    ))}
-                  </div>
-              <div className="rounded-[32px] border border-slate-200 bg-white p-8 md:p-10 shadow-sm">
-                <div className="grid lg:grid-cols-[1fr_1.45fr] gap-8 items-start">
-                  <div className="space-y-6">
-                    <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-5 md:p-6">
+                <div className="space-y-8">
+                  <div className="grid gap-6 xl:grid-cols-2">
+                    <div className="rounded-[32px] border border-slate-200 bg-white p-6 md:p-7 shadow-sm">
                       <div className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">用户诉求</div>
-                      <div className="mt-3 text-base leading-8 text-slate-700">{strategyVisuals?.motion?.intent?.userDemand || '未提取到明确诉求'}</div>
+                      <div className="mt-4 text-base leading-8 text-slate-700">
+                        {strategyVisuals?.motion?.intent?.userDemand || '未提取到明确诉求'}
+                      </div>
                       {!!strategyVisuals?.motion?.intent?.expressionGoals?.length && (
-                        <div className="mt-4 flex flex-wrap gap-2">
+                        <div className="mt-5 flex flex-wrap gap-2">
                           {strategyVisuals.motion.intent.expressionGoals.map((goal) => (
-                            <span key={goal} className="rounded-full bg-white px-3 py-1 text-xs text-slate-600 border border-slate-200">{goal}</span>
+                            <span key={goal} className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs text-slate-600">
+                              {goal}
+                            </span>
                           ))}
                         </div>
                       )}
                     </div>
 
-                    <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-5 md:p-6">
+                    <div className="rounded-[32px] border border-slate-200 bg-white p-6 md:p-7 shadow-sm">
                       <div className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">动效方案</div>
-                      <div className="mt-3 text-base leading-8 text-slate-700">{strategyVisuals?.motion?.solution?.recommendedApproach || '未生成推荐方案。'}</div>
+                      <div className="mt-4 text-base leading-8 text-slate-700">
+                        {strategyVisuals?.motion?.solution?.recommendedApproach || '未生成推荐方案。'}
+                      </div>
                       {!!strategyVisuals?.motion?.solution?.principles?.length && (
-                        <div className="mt-4 space-y-2">
+                        <div className="mt-5 space-y-2">
                           {strategyVisuals.motion.solution.principles.map((item) => (
-                            <div key={item} className="text-sm text-slate-600">• {item}</div>
+                            <div key={item} className="text-sm leading-7 text-slate-600">• {item}</div>
                           ))}
                         </div>
                       )}
-                    </div>
-
-                    <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-5 md:p-6">
-                      <div className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">编译结果</div>
-                      <div className="mt-3 text-base leading-8 text-slate-700">
-                        {motionScenes.length
-                          ? `已编译 ${motionScenes.length} 个真实网页动效场景，可直接在当前页面播放预览。`
-                          : '当前还没有可播放的编译场景。'}
-                      </div>
-                      <div className="mt-3 text-sm text-slate-500">
-                        引擎：{strategyVisuals?.motion?.compiled?.engine || 'design-plan-css-motion-v1'} · 状态：{strategyVisuals?.motion?.compiled?.status || 'compiled'}
-                      </div>
                     </div>
                   </div>
 
-                  <div className="space-y-6">
-                    <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
-                      {motionScenes.map((item: any, idx: number) => {
-                        const motionTheme = inferMotionTheme(brief, meta, strategyVisuals);
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] border border-slate-200 bg-white px-5 py-4 shadow-sm">
+                    <div className="text-sm text-slate-600">
+                      {motionScenes.length
+                        ? `已真实编译 ${motionScenes.length} 个网页动效场景，可直接在当前页面播放。`
+                        : '当前还没有可播放的编译场景。'}
+                    </div>
+                    <div className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+                      {strategyVisuals?.motion?.compiled?.engine || 'design-plan-css-motion-v1'}
+                    </div>
+                  </div>
+
+                  <div className="grid gap-5 xl:grid-cols-3">
+                    {motionScenes.map((item: any, idx: number) => {
                         const themePresets: Record<MotionTheme, { gradients: string[]; cardBg: string; subText: string }> = {
                           midautumn: {
                             gradients: [
@@ -1351,6 +1897,15 @@ export default function Home() {
                             cardBg: 'bg-[#4A170F] text-white',
                             subText: 'text-white/70',
                           },
+                          midyearsale: {
+                            gradients: [
+                              'from-[#7A1E0E] via-[#BF240D] to-[#FF6A3D]',
+                              'from-[#8E220D] via-[#D73B14] to-[#FF8757]',
+                              'from-[#6F150D] via-[#AA220F] to-[#FF6A3D]',
+                            ],
+                            cardBg: 'bg-[#54160F] text-white',
+                            subText: 'text-white/72',
+                          },
                           generic: {
                             gradients: [
                               'from-[#334155] via-[#1E293B] to-[#0F172A]',
@@ -1367,7 +1922,22 @@ export default function Home() {
                         const subText = preset.subText;
                         const scene = item?.scene || '动效场景';
                         const config = item?.config || {};
+                        const previewLayout = config?.preview?.layout || '';
+                        const previewModel = config?.preview?.display || {};
+                        const previewSystem = config?.preview?.visualSystem || {};
+                        const previewMinHeight = Number(previewSystem?.frameMinHeight || previewModel?.frameMinHeight)
+                          || (previewLayout === 'hero-tension'
+                            ? 340
+                            : previewLayout === 'sequence-flow'
+                              ? 340
+                              : previewLayout === 'conversion-focus'
+                                ? 312
+                                : 280);
                         const renderMotionPreview = () => {
+                          if (config?.preview?.layout) {
+                            const semanticPreview = renderSemanticMotionPreview(item, motionTheme);
+                            if (semanticPreview) return semanticPreview;
+                          }
                           switch (item?.type) {
                             case 'lantern-swing':
                               return (
@@ -1538,7 +2108,9 @@ export default function Home() {
                                 ? { badge: config.badgeText || '甜蜜限定', title: '心动礼遇', button: config.ctaText || '送给 TA' }
                                 : motionTheme === 'yeargoods'
                                   ? { badge: config.badgeText || '新春礼遇', title: '年货抢先囤', button: config.ctaText || '立即开抢' }
-                                  : { badge: config.badgeText || '中秋礼遇', title: '限时优惠', button: config.ctaText || '立即抢购' };
+                                  : motionTheme === 'midyearsale'
+                                    ? { badge: config.badgeText || '618 限时', title: '爆发开抢', button: config.ctaText || '立即抢购' }
+                                    : { badge: config.badgeText || '中秋礼遇', title: '限时优惠', button: config.ctaText || '立即抢购' };
                               return (
                                 <div className="relative z-10 h-full overflow-hidden rounded-2xl p-4">
                                   <div className="motion-scene-vignette absolute inset-0" />
@@ -1558,42 +2130,328 @@ export default function Home() {
                             }
                             default:
                               return (
-                                <div className="relative z-10 flex h-full items-center justify-center text-sm text-white/60">暂无预览</div>
+                                <div className="relative z-10 h-full overflow-hidden rounded-2xl p-4">
+                                  <div className="motion-scene-vignette absolute inset-0" />
+                                  <div className="absolute inset-x-4 top-6 space-y-3">
+                                    <div className="h-3 w-24 rounded-full bg-white/20" />
+                                    <div className="h-10 w-36 rounded-2xl bg-white/12" />
+                                  </div>
+                                  <div className="absolute inset-x-4 bottom-5 space-y-2">
+                                    <div className="h-2 rounded-full bg-white/15" />
+                                    <div className="h-2 w-4/5 rounded-full bg-white/10" />
+                                  </div>
+                                </div>
                               );
                           }
                         };
                         return (
-                          <div key={`${item?.name || 'motion'}-${idx}`} className={`rounded-2xl border border-slate-200 p-5 overflow-hidden relative ${cardBg}`}>
-                            <div className="text-sm font-semibold">{item?.name || `动效 ${idx + 1}`}</div>
+                          <div key={`${item?.name || 'motion'}-${idx}`} className={`rounded-[28px] border border-slate-200 p-5 overflow-hidden relative shadow-sm ${cardBg}`}>
+                            <div className="text-base font-semibold">{item?.name || `动效 ${idx + 1}`}</div>
                             <div className={`mt-1 text-xs ${subText}`}>{scene}</div>
-                            <div className={`mt-5 h-48 rounded-2xl bg-gradient-to-br ${gradients[idx % gradients.length]} border border-white/10 relative overflow-hidden`}>
+                            <div className={`mt-5 rounded-2xl bg-gradient-to-br ${gradients[idx % gradients.length]} border border-white/10 relative overflow-hidden`} style={{ minHeight: `${previewMinHeight}px` }}>
                               {renderMotionPreview()}
                             </div>
+                            <div className={`mt-4 space-y-2 text-xs leading-6 ${subText}`}>
+                              {item?.purpose ? <div>{item.purpose}</div> : null}
+                              {item?.timeline ? <div>{item.timeline}</div> : null}
+                            </div>
+                            {!!item?.animationPlan?.length && (
+                              <div className="mt-4 rounded-2xl border border-white/10 bg-white/10 p-3">
+                                <div className={`text-[11px] uppercase tracking-[0.18em] ${subText}`}>Animation Objects</div>
+                                <div className="mt-3 grid gap-2">
+                                  {item.animationPlan.slice(0, 4).map((step: any, stepIdx: number) => (
+                                    <div key={`${item?.name || 'motion'}-anim-${stepIdx}`} className="rounded-xl border border-white/10 bg-white/10 px-3 py-3">
+                                      <div className="flex items-start justify-between gap-3">
+                                        <div>
+                                          <div className="text-sm font-medium text-white">{step?.label || step?.target || `动作 ${stepIdx + 1}`}</div>
+                                          <div className={`mt-1 text-[11px] ${subText}`}>{step?.role || '-'}</div>
+                                        </div>
+                                        <div className="rounded-full border border-white/10 bg-white/10 px-2 py-1 text-[10px] text-white/80">
+                                          {localizeAnimationPreset(step?.preset || '-')}
+                                        </div>
+                                      </div>
+                                      <div className={`mt-2 flex flex-wrap gap-2 text-[11px] ${subText}`}>
+                                        <span>{step?.durationMs || 0}ms</span>
+                                        <span>delay {step?.delayMs || 0}ms</span>
+                                        <span>{step?.loop ? 'loop' : 'once'}</span>
+                                        <span>{step?.emphasis || 'controlled'}</span>
+                                      </div>
+                                      {!!step?.segments?.length && (
+                                        <div className={`mt-2 space-y-1 text-[11px] ${subText}`}>
+                                          {step.segments.map((segment: any, segIdx: number) => (
+                                            <div key={`${step?.target || 'step'}-${segIdx}`}>
+                                              {segIdx + 1}. {localizeAnimationPreset(segment?.preset || '-')} · {segment?.durationMs || 0}ms · delay {segment?.delayMs || 0}ms · {segment?.loop ? 'loop' : 'once'}
+                                            </div>
+                                          ))}
+                                        </div>
+                                      )}
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                  </div>
+
+                  <div className="rounded-[32px] border border-slate-200 bg-white p-6 md:p-7 shadow-sm">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <div className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">生成依据 / Motion DSL</div>
+                        <div className="mt-3 max-w-3xl text-sm leading-7 text-slate-600">
+                          这里展示的是本次需求实时生成出来的动效语义结构：先分析诉求信号，再规划场景族，最后编译为页面中的动效预览。
+                        </div>
+                      </div>
+                      <div className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+                        {strategyVisuals?.motion?.compiled?.engine || 'design-plan-css-motion-v2'}
+                      </div>
+                    </div>
+
+                    <div className="mt-5 grid gap-4 lg:grid-cols-2">
+                      <div className="rounded-[24px] border border-slate-200 bg-slate-50/80 p-4">
+                        <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Applied Specs</div>
+                        <div className="mt-3 space-y-2">
+                          {(strategyVisuals?.motion?.specs || strategyVisuals?.motion?.intent?.specsApplied || []).map((spec: any) => (
+                            <div key={spec?.id || spec?.description} className="rounded-2xl border border-slate-200 bg-white px-3 py-3">
+                              <div className="text-sm font-medium text-slate-900">{spec?.id || 'spec'}</div>
+                              {spec?.description ? <div className="mt-1 text-xs leading-6 text-slate-500">{spec.description}</div> : null}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="rounded-[24px] border border-slate-200 bg-slate-50/80 p-4">
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Applied Enhancers</div>
+                          {strategyVisuals?.motion?.registry?.profileId ? (
+                            <div className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] text-slate-600">
+                              {strategyVisuals.motion.registry.profileId}
+                            </div>
+                          ) : null}
+                        </div>
+                        <div className="mt-3 space-y-2">
+                          {(strategyVisuals?.motion?.enhancement?.enhancersApplied || strategyVisuals?.motion?.intent?.enhancersApplied || []).map((enhancer: any) => (
+                            <div key={enhancer?.id || enhancer?.description} className="rounded-2xl border border-slate-200 bg-white px-3 py-3">
+                              <div className="text-sm font-medium text-slate-900">{enhancer?.id || 'enhancer'}</div>
+                              <div className="mt-1 text-xs text-slate-500">{enhancer?.role || 'enhancer'}</div>
+                              {enhancer?.description ? <div className="mt-1 text-xs leading-6 text-slate-500">{enhancer.description}</div> : null}
+                            </div>
+                          ))}
+                        </div>
+                        {!!strategyVisuals?.motion?.registry?.enabledIds?.length && (
+                          <div className="mt-3 rounded-2xl border border-slate-200 bg-white px-3 py-3">
+                            <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Registry Enabled IDs</div>
+                            <div className="mt-2 flex flex-wrap gap-2">
+                              {strategyVisuals.motion.registry.enabledIds.map((id) => (
+                                <span key={id} className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs text-slate-600">{id}</span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="mt-4 rounded-[24px] border border-slate-200 bg-slate-50/80 p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Project Motion Config</div>
+                        <div className="flex flex-wrap gap-2">
+                          {strategyVisuals?.motion?.projectConfig?.profileId ? (
+                            <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] text-slate-600">
+                              {strategyVisuals.motion.projectConfig.profileId}
+                            </span>
+                          ) : null}
+                          {strategyVisuals?.motion?.registry?.projectConfigProfileId ? (
+                            <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] text-slate-600">
+                              registry←{strategyVisuals.motion.registry.projectConfigProfileId}
+                            </span>
+                          ) : null}
+                        </div>
+                      </div>
+                      <div className="mt-3 grid gap-3 md:grid-cols-3">
+                        <div className="rounded-2xl border border-slate-200 bg-white px-3 py-3">
+                          <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Detected Business</div>
+                          <div className="mt-2 text-sm font-medium text-slate-900">{strategyVisuals?.motion?.projectConfig?.detected?.businessType || '-'}</div>
+                        </div>
+                        <div className="rounded-2xl border border-slate-200 bg-white px-3 py-3">
+                          <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Detected Theme</div>
+                          <div className="mt-2 text-sm font-medium text-slate-900">{strategyVisuals?.motion?.projectConfig?.detected?.theme || '-'}</div>
+                        </div>
+                        <div className="rounded-2xl border border-slate-200 bg-white px-3 py-3">
+                          <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Config File</div>
+                          <div className="mt-2 text-xs leading-6 text-slate-500">{strategyVisuals?.motion?.projectConfig?.path || 'motion/project.config.json'}</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 rounded-[24px] border border-slate-200 bg-slate-50/80 p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Skills Adapter</div>
+                        <div className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] text-slate-600">
+                          {strategyVisuals?.motion?.enhancement?.skillsAdapter?.status || 'disabled'}
+                        </div>
+                      </div>
+                      <div className="mt-3 grid gap-3 md:grid-cols-3">
+                        <div className="rounded-2xl border border-slate-200 bg-white px-3 py-3">
+                          <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Mode</div>
+                          <div className="mt-2 text-sm font-medium text-slate-900">{strategyVisuals?.motion?.enhancement?.skillsAdapter?.mode || '-'}</div>
+                        </div>
+                        <div className="rounded-2xl border border-slate-200 bg-white px-3 py-3">
+                          <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Applied Skill</div>
+                          <div className="mt-2 text-sm font-medium text-slate-900">
+                            {strategyVisuals?.motion?.enhancement?.skillsAdapter?.appliedSkill?.name
+                              || strategyVisuals?.motion?.enhancement?.skillsAdapter?.appliedSkill?.id
+                              || '未接入'}
+                          </div>
+                        </div>
+                        <div className="rounded-2xl border border-slate-200 bg-white px-3 py-3">
+                          <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Command</div>
+                          <div className="mt-2 text-xs leading-6 text-slate-500">{strategyVisuals?.motion?.enhancement?.skillsAdapter?.command || '-'}</div>
+                        </div>
+                      </div>
+                      {!!strategyVisuals?.motion?.enhancement?.skillsAdapter?.appliedSkills?.length && (
+                        <div className="mt-3 rounded-2xl border border-slate-200 bg-white px-3 py-3">
+                          <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Applied Skills</div>
+                          <div className="mt-3 space-y-2">
+                            {strategyVisuals.motion.enhancement.skillsAdapter.appliedSkills.map((skill: any) => (
+                              <div key={skill?.id || skill?.name} className="rounded-2xl border border-slate-200 bg-slate-50 px-3 py-3">
+                                <div className="text-sm font-medium text-slate-900">{skill?.name || skill?.id || 'skill'}</div>
+                                <div className="mt-1 text-xs text-slate-500">{skill?.source || '-'}</div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="mt-6 grid gap-4 xl:grid-cols-3">
+                      {motionScenes.map((item: any, idx: number) => {
+                        const analysis = item?.config?.analysis || {};
+                        const preview = item?.config?.preview || {};
+                        const sortedSignals = getSortedMotionSignals(analysis?.signals);
+                        const topSignals = sortedSignals.slice(0, 3);
+                        return (
+                          <div key={`motion-dsl-${idx}`} className="rounded-[24px] border border-slate-200 bg-slate-50/80 p-5">
+                            <div className="flex items-start justify-between gap-3">
+                              <div>
+                                <div className="text-sm font-semibold text-slate-900">{item?.name || `场景 ${idx + 1}`}</div>
+                                <div className="mt-1 text-xs text-slate-500">{item?.scene || '动效场景'}</div>
+                              </div>
+                              <div className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-medium text-slate-600">
+                                #{analysis?.order || idx + 1}
+                              </div>
+                            </div>
+
+                            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                              <div className="rounded-2xl border border-slate-200 bg-white px-3 py-3">
+                                <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Scene Family</div>
+                                <div className="mt-2 text-sm font-medium text-slate-900">{analysis?.family || '-'}</div>
+                              </div>
+                              <div className="rounded-2xl border border-slate-200 bg-white px-3 py-3">
+                                <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Preview Layout</div>
+                                <div className="mt-2 text-sm font-medium text-slate-900">{preview?.layout || '-'}</div>
+                              </div>
+                            </div>
+
+                            <div className="mt-4">
+                              <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Top Signals</div>
+                              <div className="mt-3 flex flex-wrap gap-2">
+                                {topSignals.length ? topSignals.map(([signalKey, score]) => {
+                                  const meta = getMotionSignalMeta(signalKey);
+                                  return (
+                                    <div key={signalKey} className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs text-slate-600">
+                                      {meta.label} · {score}
+                                    </div>
+                                  );
+                                }) : (
+                                  <div className="text-xs text-slate-500">无信号数据</div>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="mt-4">
+                              <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Timeline</div>
+                              <div className="mt-2 text-sm leading-7 text-slate-600">{item?.timeline || '-'}</div>
+                            </div>
+
+                            <div className="mt-4">
+                              <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Layers</div>
+                              <div className="mt-2 space-y-2">
+                                {(item?.layers || []).slice(0, 4).map((layer: string) => (
+                                  <div key={layer} className="text-sm leading-7 text-slate-600">• {layer}</div>
+                                ))}
+                              </div>
+                            </div>
+
+                            <div className="mt-4">
+                              <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Animation Plan</div>
+                              <div className="mt-3 space-y-2">
+                                {(item?.animationPlan || []).length ? (item.animationPlan || []).map((step: any, stepIdx: number) => (
+                                  <div key={`anim-plan-${idx}-${stepIdx}`} className="rounded-2xl border border-slate-200 bg-white px-3 py-3">
+                                    <div className="flex items-start justify-between gap-3">
+                                      <div>
+                                        <div className="text-sm font-medium text-slate-900">{step?.label || step?.target || `动作 ${stepIdx + 1}`}</div>
+                                        <div className="mt-1 text-xs text-slate-500">{step?.role || '-'}</div>
+                                      </div>
+                                      <div className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] text-slate-600">
+                                        {localizeAnimationPreset(step?.preset || '-')}
+                                      </div>
+                                    </div>
+                                    <div className="mt-2 flex flex-wrap gap-2 text-[11px] text-slate-500">
+                                      <span>{step?.durationMs || 0}ms</span>
+                                      <span>delay {step?.delayMs || 0}ms</span>
+                                      <span>{step?.loop ? 'loop' : 'once'}</span>
+                                      <span>{step?.emphasis || 'controlled'}</span>
+                                    </div>
+                                    {!!step?.segments?.length && (
+                                      <div className="mt-2 space-y-1 text-[11px] text-slate-500">
+                                        {step.segments.map((segment: any, segIdx: number) => (
+                                          <div key={`seg-${idx}-${stepIdx}-${segIdx}`}>
+                                            {segIdx + 1}. {localizeAnimationPreset(segment?.preset || '-')} · {segment?.durationMs || 0}ms · delay {segment?.delayMs || 0}ms · {segment?.loop ? 'loop' : 'once'}
+                                          </div>
+                                        ))}
+                                      </div>
+                                    )}
+                                  </div>
+                                )) : (
+                                  <div className="text-sm text-slate-500">当前场景未生成 animation plan</div>
+                                )}
+                              </div>
+                            </div>
+
+                            <details className="mt-4 group">
+                              <summary className="cursor-pointer list-none text-sm font-medium text-slate-700">
+                                查看 DSL 细节
+                              </summary>
+                              <div className="mt-3 space-y-3">
+                                {topSignals.map(([signalKey]) => {
+                                  const meta = getMotionSignalMeta(signalKey);
+                                  return (
+                                    <div key={`dsl-meta-${signalKey}`} className="rounded-2xl border border-slate-200 bg-white px-3 py-3">
+                                      <div className="text-sm font-medium text-slate-900">{meta.label}</div>
+                                      <div className="mt-1 text-xs leading-6 text-slate-500">{meta.desc}</div>
+                                    </div>
+                                  );
+                                })}
+                                <pre className="overflow-x-auto rounded-2xl border border-slate-200 bg-slate-950 p-4 text-[11px] leading-6 text-slate-100">
+{JSON.stringify(
+  {
+    analysis: item?.config?.analysis || {},
+    preview: item?.config?.preview || {},
+    durationMs: item?.durationMs,
+    easing: item?.easing,
+  },
+  null,
+  2
+)}
+                                </pre>
+                              </div>
+                            </details>
                           </div>
                         );
                       })}
                     </div>
-
-                    <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-5 md:p-6">
-                      <div className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Motion Strategy Notes</div>
-                      <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                        {motionScenes.map((item: any, idx: number) => {
-                          const layers = Array.isArray(item?.layers) ? item.layers.join(' · ') : '';
-                          return (
-                            <div key={`motion-note-${idx}`} className="rounded-2xl border border-slate-200 bg-white p-4">
-                              <div className="text-sm font-semibold text-slate-900">{item?.name || `动效 ${idx + 1}`}</div>
-                              <div className="mt-1 text-xs text-slate-500">{item?.scene || '动效场景'}</div>
-                              {item?.purpose ? <div className="mt-3 text-sm text-slate-700">{item.purpose}</div> : null}
-                              {item?.timeline ? <div className="mt-2 text-xs text-slate-500">{item.timeline}</div> : null}
-                              {layers ? <div className="mt-2 text-xs text-slate-500">{layers}</div> : null}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
                   </div>
-                </div>
-              </div>
                 </div>
               );
             })()}
@@ -1866,48 +2724,6 @@ export default function Home() {
                     </a>
                   ))}
                 </div>
-              </div>
-            ) : null}
-          </div>
-        </section>
-      ) : null}
-
-      {/* Strategy Panel (8 dimensions) */}
-      {brief?.strategy ? (
-        <section className="py-20 relative">
-          <div className="container">
-            <div className="mb-10">
-              <h3 className="text-4xl md:text-5xl font-bold text-slate-900 mb-4">策略面板</h3>
-              <p className="text-lg text-slate-600 max-w-3xl">
-                按“核心心智、视觉色调、图形形态语言、质感材质光影、动效交互动态、文案语感调性、字体字型排版、策略解读与场景侧重”整理。
-              </p>
-            </div>
-
-            <div className="grid md:grid-cols-2 gap-6">
-              {[
-                ["核心心智", brief.strategy.coreMindset],
-                ["视觉色调", brief.strategy.visualTone],
-                ["图形形态语言", brief.strategy.shapeLanguage],
-                ["质感材质光影", brief.strategy.materialLight],
-                ["动效交互动态", Array.isArray(strategyVisuals?.motion?.generated) && strategyVisuals.motion.generated.length > 0 ? strategyVisuals.motion.generated.map((item: any) => `${item?.name}：${item?.purpose || item?.scene || ''}`).join("；") : (Array.isArray(brief.strategy.motion) ? brief.strategy.motion.join("；") : "")],
-                ["文案语感调性", brief.strategy.copyTone],
-                ["字体字型排版", brief.strategy.typographyLayout],
-                ["策略解读与场景侧重", brief.strategy.scenarioFocus],
-              ].map(([title, body]) => (
-                <div key={title} className="rounded-2xl border border-slate-200 bg-white p-6">
-                  <div className="text-sm font-semibold text-slate-900">{title}</div>
-                  <div className="mt-2 text-slate-600 text-sm leading-relaxed whitespace-pre-wrap">{body as any}</div>
-                </div>
-              ))}
-            </div>
-
-            {Array.isArray(brief.strategy.enKeywords) && brief.strategy.enKeywords.length ? (
-              <div className="mt-8 flex flex-wrap gap-2">
-                {brief.strategy.enKeywords.map((k: string) => (
-                  <span key={k} className="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-sm">
-                    {k}
-                  </span>
-                ))}
               </div>
             ) : null}
           </div>

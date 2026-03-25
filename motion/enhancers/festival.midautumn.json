@@ -1,0 +1,33 @@
+{
+  "id": "enhancer/festival-midautumn",
+  "version": 1,
+  "role": "festival-atmosphere-guide",
+  "description": "针对中秋主题强化氛围、礼盒揭示与温和收口，避免促销压迫感。",
+  "rules": [
+    "中秋首屏先建立月夜与团圆情绪，不得先打倒计时压迫感",
+    "礼盒/礼遇的揭示必须比 CTA 更早建立记忆点",
+    "CTA 允许存在，但必须以邀请式方式后置出现"
+  ],
+  "boosts": {
+    "atmosphere": 0.45,
+    "gift": 0.35,
+    "premium": 0.2,
+    "conversion": -0.1,
+    "urgency": -0.2
+  },
+  "directives": {
+    "hero": {
+      "emphasis": "headline-anchor"
+    },
+    "sequence": {
+      "showStages": false
+    },
+    "conversion": {
+      "showPrice": false,
+      "ctaPlacement": "after-emotion",
+      "ctaStyle": "soft-invite",
+      "ctaAfterBenefit": true,
+      "benefitText": "礼盒礼遇与节庆氛围自然出现"
+    }
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "skills": [
+    {
+      "id": "skill/motion-commerce-midyearsale",
+      "name": "Motion Commerce Midyearsale Skill",
+      "source": "local-skill-runner",
+      "match": {
+        "businessType": "ecommerce",
+        "theme": "midyearsale"
+      },
+      "boosts": {
+        "urgency": 0.2,
+        "conversion": 0.25,
+        "stage": 0.15
+      },
+      "directives": {
+        "hero": {
+          "emphasis": "countdown-and-main-benefit"
+        },
+        "sequence": {
+          "showNarrativeLabel": true,
+          "stageExplanation": true
+        },
+        "conversion": {
+          "priceDominance": true,
+          "ctaAfterBenefit": true,
+          "showPrice": true
+        }
+      },
+      "reviewNotes": [
+        "本地 motion skill：618 场景优先强化时效窗口与转化收口。",
+        "本地 motion skill：阶段切换必须解释从预热到成交的顺序。"
+      ]
+    },
+    {
+      "id": "skill/motion-generic-clarity",
+      "name": "Motion Generic Clarity Skill",
+      "source": "local-skill-runner",
+      "match": {},
+      "boosts": {
+        "clarity": 0.15
+      },
+      "directives": {
+        "hero": {
+          "maxPrimaryFocus": 1
+        }
+      },
+      "reviewNotes": [
+        "本地 motion skill：默认保留单一主焦点，避免信息层级混乱。"
+      ]
+    },
+    {
+      "id": "skill/ui-ux-pro-max-motion-guidance",
+      "name": "UI/UX Pro Max Motion Guidance",
+      "source": "ui-ux-pro-max",
+      "match": {
+        "businessType": "ecommerce"
+      }
+    },
+    {
+      "id": "skill/motion-festival-midautumn",
+      "name": "Motion Festival Midautumn Skill",
+      "source": "local-skill-runner",
+      "match": {
+        "theme": "midautumn"
+      },
+      "boosts": {
+        "atmosphere": 0.25,
+        "gift": 0.2,
+        "premium": 0.1,
+        "conversion": -0.08
+      },
+      "directives": {
+        "hero": {
+          "badgeText": "月夜礼遇",
+          "emphasis": "headline-anchor"
+        },
+        "sequence": {
+          "showNarrativeLabel": false,
+          "stageLabels": ["月夜氛围", "礼盒揭示", "礼遇引导"]
+        },
+        "conversion": {
+          "ctaAfterBenefit": true,
+          "ctaPlacement": "after-emotion",
+          "showPrice": false,
+          "benefitText": "礼盒礼遇与团圆氛围自然出现",
+          "priceText": "中秋限定",
+          "ctaText": "查看礼盒"
+        },
+        "content": {
+          "chips": ["中秋", "团圆", "礼盒"]
+        },
+        "visual": {
+          "accent": "#C84A3A"
+        }
+      },
+      "reviewNotes": [
+        "本地 motion skill：中秋主题优先月夜氛围和礼盒揭示，弱化价格压迫感。",
+        "本地 motion skill：CTA 后置并改为邀请式表达。"
+      ]
+    }
+  ]
+}

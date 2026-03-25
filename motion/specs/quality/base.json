@@ -1,0 +1,27 @@
+{
+  "id": "quality/base",
+  "version": 1,
+  "description": "全局动效质量基线，保证信息可读、节奏稳定、结果可编译。",
+  "constraints": [
+    "核心信息必须先于装饰层被感知",
+    "高频抖动与无意义循环必须避免",
+    "动效必须服务业务目标，不得盖过主标题/利益点/CTA"
+  ],
+  "durationMs": {
+    "hero-tension": [1200, 2200],
+    "sequence-flow": [1600, 2800],
+    "conversion-focus": [800, 1800],
+    "atmosphere-focus": [1800, 3200],
+    "reveal-focus": [1400, 2600]
+  },
+  "intensity": {
+    "default": "medium",
+    "maxPulseLoops": 2,
+    "ctaEmphasis": "controlled"
+  },
+  "layoutRules": {
+    "maxPrimaryFocus": 1,
+    "supportingChipsMax": 3,
+    "readingOrder": ["badge", "headline", "supporting-info", "cta"]
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "themes/midautumn",
+  "version": 1,
+  "description": "中秋主题规范，强调月夜氛围、礼盒揭示与温和行动引导。",
+  "theme": "midautumn",
+  "scenePriority": ["atmosphere-focus", "reveal-focus", "conversion-focus"],
+  "signalWeights": {
+    "atmosphere": 1.4,
+    "gift": 1.25,
+    "premium": 1.15,
+    "conversion": 0.72,
+    "urgency": 0.35,
+    "stage": 0.9
+  },
+  "layoutBias": {
+    "showPrice": false,
+    "showStages": false,
+    "ctaPlacement": "after-emotion",
+    "headlineDensity": "airy"
+  },
+  "tokens": {
+    "accent": "#C84A3A",
+    "glow": "rgba(246,211,109,0.30)",
+    "badgeStyle": "festival-premium",
+    "ctaStyle": "soft-invite"
+  },
+  "contentBias": {
+    "headlineFocus": "theme-and-emotion",
+    "secondaryFocus": "gift-and-ritual",
+    "finalFocus": "gentle-action"
+  },
+  "timingHints": {
+    "atmosphere-focus": 3000,
+    "reveal-focus": 2400,
+    "conversion-focus": 1800
+  }
+}

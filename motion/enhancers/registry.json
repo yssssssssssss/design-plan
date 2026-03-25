@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "defaults": {
+    "always": ["enhancer/quality-default"]
+  },
+  "profiles": [
+    {
+      "id": "profile/ecommerce-midyearsale",
+      "match": {
+        "businessType": "ecommerce",
+        "theme": "midyearsale"
+      },
+      "enable": [
+        "enhancer/quality-default",
+        "enhancer/commerce-conversion",
+        "enhancer/clarity-readability"
+      ]
+    },
+    {
+      "id": "profile/ecommerce-midautumn",
+      "match": {
+        "businessType": "ecommerce",
+        "theme": "midautumn"
+      },
+      "enable": [
+        "enhancer/quality-default",
+        "enhancer/festival-midautumn",
+        "enhancer/clarity-readability"
+      ]
+    },
+    {
+      "id": "profile/ecommerce-generic",
+      "match": {
+        "businessType": "ecommerce"
+      },
+      "enable": [
+        "enhancer/quality-default",
+        "enhancer/commerce-conversion"
+      ]
+    },
+    {
+      "id": "profile/generic",
+      "match": {},
+      "enable": [
+        "enhancer/quality-default"
+      ]
+    }
+  ]
+}

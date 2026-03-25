@@ -311,6 +311,59 @@
   50% { transform: translateY(-9px) rotate(-2deg); }
 }
 
+@keyframes motionCountdownTick {
+  0%, 100% { transform: translateY(0) scale(1); opacity: 0.88; }
+  35% { transform: translateY(-3px) scale(1.04); opacity: 1; }
+  60% { transform: translateY(2px) scale(0.98); opacity: 0.92; }
+}
+
+@keyframes motionStageShift {
+  0%, 18% { transform: translateX(0); }
+  33%, 51% { transform: translateX(calc(100% + 4px)); }
+  66%, 84% { transform: translateX(calc(200% + 8px)); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes motionStageCardPulse {
+  0%, 100% { transform: translateY(0); box-shadow: 0 18px 40px rgba(0,0,0,0.12); }
+  50% { transform: translateY(-4px); box-shadow: 0 24px 48px rgba(0,0,0,0.18); }
+}
+
+@keyframes motionSemanticFloat {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.9; }
+  50% { transform: translate3d(0, -10px, 0) scale(1.06); opacity: 1; }
+}
+
+@keyframes motionRevealRise {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, -12px); }
+}
+
+@keyframes motionSettleIn {
+  0% { transform: translate(-50%, 18px) scale(0.96); opacity: 0; }
+  100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+}
+
+@keyframes motionFadeUp {
+  0% { transform: translateY(14px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes motionGentlePulse {
+  0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 14px 32px rgba(200,74,58,0.14); }
+  50% { transform: translateY(-2px) scale(1.02); box-shadow: 0 18px 40px rgba(200,74,58,0.2); }
+}
+
+@keyframes motionFadeSwitch {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
+}
+
+@keyframes motionRailGlow {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
 .motion-heart-core {
   animation: motionCoreBeat 2s ease-in-out infinite;
 }
@@ -319,10 +372,68 @@
   animation: motionPulseGlow 3.2s ease-in-out infinite;
 }
 
+.motion-sale-glow {
+  background: radial-gradient(circle, rgba(255,140,90,0.38) 0%, rgba(255,140,90,0.08) 55%, rgba(255,140,90,0) 100%);
+  animation: motionPulseGlow 3.2s ease-in-out infinite;
+}
+
 .motion-scene-vignette {
   background:
     radial-gradient(circle at top, rgba(255,255,255,0.08), transparent 48%),
     linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0.12));
+}
+
+.motion-countdown-chip {
+  animation: motionCountdownTick 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.motion-stage-highlight {
+  animation: motionStageShift 3.8s ease-in-out infinite;
+}
+
+.motion-stage-card {
+  animation: motionStageCardPulse 3s ease-in-out infinite;
+}
+
+.motion-semantic-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(4px);
+  opacity: 0.75;
+  animation: motionSemanticFloat 3.6s ease-in-out infinite;
+}
+
+.motion-semantic-orb-a {
+  left: 14%;
+  top: 18%;
+  width: 64px;
+  height: 64px;
+}
+
+.motion-semantic-orb-b {
+  left: 50%;
+  top: 10%;
+  width: 92px;
+  height: 92px;
+  margin-left: -46px;
+  animation-delay: 0.6s;
+}
+
+.motion-semantic-orb-c {
+  right: 14%;
+  top: 28%;
+  width: 42px;
+  height: 42px;
+  animation-delay: 1.2s;
+}
+
+.motion-reveal-box {
+  box-shadow: 0 24px 48px rgba(0,0,0,0.24);
+}
+
+.motion-reveal-card {
+  animation: motionRevealRise 2.8s ease-in-out infinite;
+  white-space: nowrap;
 }
 
 .motion-warm-haze {

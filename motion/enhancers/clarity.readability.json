@@ -1,0 +1,24 @@
+{
+  "id": "enhancer/clarity-readability",
+  "version": 1,
+  "role": "readability-guardian",
+  "description": "强化快读、层级清晰与信息顺序，避免动效遮挡业务信息。",
+  "rules": [
+    "阅读顺序必须可解释",
+    "同屏只保留一个主焦点",
+    "辅助信息数量需要被控制"
+  ],
+  "boosts": {
+    "clarity": 0.3,
+    "stage": 0.15
+  },
+  "directives": {
+    "hero": {
+      "maxPrimaryFocus": 1
+    },
+    "sequence": {
+      "showNarrativeLabel": true,
+      "stageExplanation": true
+    }
+  }
+}

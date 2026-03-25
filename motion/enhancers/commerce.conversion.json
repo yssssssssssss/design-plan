@@ -1,0 +1,23 @@
+{
+  "id": "enhancer/commerce-conversion",
+  "version": 1,
+  "role": "conversion-optimizer",
+  "description": "针对电商/促销场景强化价格、利益点、CTA 的转化收口。",
+  "rules": [
+    "利益点必须先于 CTA 完整建立",
+    "价格区必须成为转化场景中的主焦点",
+    "CTA 可被强调，但不应早于利益点出现"
+  ],
+  "boosts": {
+    "conversion": 0.35,
+    "urgency": 0.15,
+    "clarity": 0.1
+  },
+  "directives": {
+    "conversion": {
+      "priceDominance": true,
+      "ctaAfterBenefit": true,
+      "ctaStyle": "high-visibility-controlled"
+    }
+  }
+}

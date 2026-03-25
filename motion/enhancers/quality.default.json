@@ -1,0 +1,16 @@
+{
+  "id": "enhancer/quality-default",
+  "version": 1,
+  "role": "quality-review",
+  "description": "默认增强器，对动效结果做质量导向修正。",
+  "rules": [
+    "优先保持一个主焦点",
+    "同屏不超过三个辅助 chips",
+    "CTA 强调必须晚于利益点建立",
+    "阶段切换场景必须解释顺序，而不是只做装饰切换"
+  ],
+  "boosts": {
+    "clarity": 0.15,
+    "conversion": 0.1
+  }
+}

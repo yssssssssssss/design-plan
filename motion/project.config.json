@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "description": "项目级 motion 配置入口；用于显式覆盖业务识别、主题识别、spec 选择与 enhancer 启停。",
+  "defaults": {
+    "detection": {
+      "businessType": "auto",
+      "theme": "auto"
+    },
+    "specs": {
+      "quality": "quality/base",
+      "business": "auto",
+      "theme": "auto"
+    },
+    "enhancers": {
+      "forceEnable": [],
+      "forceDisable": []
+    },
+    "skillsAdapter": {
+      "enabled": false,
+      "mode": "command",
+      "command": "",
+      "args": [],
+      "timeoutMs": 15000
+    }
+  },
+  "profiles": [
+    {
+      "id": "config/ecommerce-midyearsale",
+      "match": {
+        "businessType": "ecommerce",
+        "theme": "midyearsale"
+      },
+      "enhancers": {
+        "forceEnable": [],
+        "forceDisable": []
+      },
+      "skillsAdapter": {
+        "enabled": true,
+        "mode": "command",
+        "command": "node",
+        "args": ["scripts/motion-skill-runner.mjs"],
+        "timeoutMs": 15000
+      }
+    },
+    {
+      "id": "config/ecommerce-midautumn",
+      "match": {
+        "businessType": "ecommerce",
+        "theme": "midautumn"
+      },
+      "enhancers": {
+        "forceEnable": [],
+        "forceDisable": []
+      },
+      "skillsAdapter": {
+        "enabled": true,
+        "mode": "command",
+        "command": "node",
+        "args": ["scripts/motion-skill-runner.mjs"],
+        "timeoutMs": 15000
+      }
+    }
+  ]
+}
